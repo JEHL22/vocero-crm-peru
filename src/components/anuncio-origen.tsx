@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ExternalLink, Megaphone } from "lucide-react";
 import type { AnuncioDto } from "@/lib/types";
 import { etiquetaDeOrigen, titularDeOrigen } from "@/lib/anuncios";
+import { LOCALE } from "@/lib/region";
 
 /**
  * 019 — Miniatura del creativo para listas y tablas (Resultados). Sin imagen,
@@ -56,7 +57,7 @@ export function AnuncioOrigen({ anuncio }: { anuncio: AnuncioDto }) {
   const [imagenRota, setImagenRota] = useState(false);
   const etiqueta = etiquetaDeOrigen(anuncio.sourceType);
   const titular = titularDeOrigen(anuncio.headline, anuncio.sourceType);
-  const fecha = new Date(anuncio.capturedAt).toLocaleDateString("es-MX", {
+  const fecha = new Date(anuncio.capturedAt).toLocaleDateString(LOCALE, {
     day: "numeric",
     month: "short",
     year: "numeric",

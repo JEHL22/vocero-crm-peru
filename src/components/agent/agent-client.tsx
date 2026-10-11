@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { LOCALE } from "@/lib/region";
 
 type Profile = {
   enabled: boolean;
@@ -303,7 +304,7 @@ function KbSection({
           </div>
           {kbSize && (
             <Badge variant={kbSize.warning ? "warning" : "secondary"}>
-              {kbSize.chars.toLocaleString("es-MX")} caracteres
+              {kbSize.chars.toLocaleString(LOCALE)} caracteres
             </Badge>
           )}
         </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { SourceValue, StageDto } from "@/lib/types";
+import { REGION_COUNTRY } from "@/lib/region";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -131,11 +132,11 @@ export function NewContactDialog({
               id="nc-phone"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="52 555 000 1234"
+              placeholder={`${REGION_COUNTRY.dialCode} 987 654 321`}
             />
             <p className="text-[11px] text-text-3">
               Escríbelo con espacios si quieres, pero{" "}
-              <strong>incluye el código de país</strong> (52 para México). Sin
+              <strong>incluye el código de país</strong> ({REGION_COUNTRY.dialCode} para {REGION_COUNTRY.name}). Sin
               él, WhatsApp no lo reconoce como la misma persona que te escriba
               después.
             </p>

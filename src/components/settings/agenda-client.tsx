@@ -12,6 +12,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { REGION_TIMEZONE } from "@/lib/region";
 import {
   CONNECTOR_META,
   CONNECTOR_ORDER,
@@ -292,7 +293,7 @@ export function AgendaClient() {
               id="tz"
               value={settings.timezone}
               onChange={(e) => patch({ timezone: e.target.value })}
-              placeholder="America/Mexico_City"
+              placeholder={REGION_TIMEZONE}
             />
           </div>
         </CardContent>

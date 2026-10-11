@@ -10,12 +10,14 @@
  * selector de la Bandeja.
  */
 
+import { REGION_TEMPLATE_LANGUAGE } from "@/lib/region";
+
 export type TemplateLanguageGroup = "es" | "pt-en" | "otros";
 
 type Entry = { code: string; name: string; group: TemplateLanguageGroup };
 
 const ESPANOL: Entry[] = [
-  { code: "es_MX", name: "Español (México)", group: "es" },
+  { code: "es_PE", name: "Español (Perú)", group: "es" },
   { code: "es", name: "Español (general)", group: "es" },
   { code: "es_AR", name: "Español (Argentina)", group: "es" },
   { code: "es_CL", name: "Español (Chile)", group: "es" },
@@ -24,8 +26,8 @@ const ESPANOL: Entry[] = [
   { code: "es_EC", name: "Español (Ecuador)", group: "es" },
   { code: "es_ES", name: "Español (España)", group: "es" },
   { code: "es_HN", name: "Español (Honduras)", group: "es" },
+  { code: "es_MX", name: "Español (México)", group: "es" },
   { code: "es_PA", name: "Español (Panamá)", group: "es" },
-  { code: "es_PE", name: "Español (Perú)", group: "es" },
   { code: "es_DO", name: "Español (República Dominicana)", group: "es" },
   { code: "es_UY", name: "Español (Uruguay)", group: "es" },
 ];
@@ -94,7 +96,7 @@ export const TEMPLATE_LANGUAGE_GROUPS: { id: TemplateLanguageGroup; label: strin
   { id: "otros", label: "Otros idiomas" },
 ];
 
-export const DEFAULT_TEMPLATE_LANGUAGE = "es_MX";
+export const DEFAULT_TEMPLATE_LANGUAGE = REGION_TEMPLATE_LANGUAGE;
 
 const BY_CODE = new Map(TEMPLATE_LANGUAGES.map((l) => [l.code, l.name]));
 

@@ -1,17 +1,19 @@
 /** Utilidades de presentación de la bandeja. */
 
+import { LOCALE } from "@/lib/region";
+
 export function formatTime(iso: string | null): string {
   if (!iso) return "";
   const d = new Date(iso);
   const now = new Date();
   const sameDay = d.toDateString() === now.toDateString();
   if (sameDay) {
-    return d.toLocaleTimeString("es-MX", {
+    return d.toLocaleTimeString(LOCALE, {
       hour: "2-digit",
       minute: "2-digit",
     });
   }
-  return d.toLocaleDateString("es-MX", { day: "numeric", month: "short" });
+  return d.toLocaleDateString(LOCALE, { day: "numeric", month: "short" });
 }
 
 export function formatRemaining(ms: number): string {

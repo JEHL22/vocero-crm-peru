@@ -6,6 +6,7 @@ import { Funnel } from "./funnel";
 import { Section, Subhead } from "./section";
 import { RateCard, StatCard } from "./stat-card";
 import { TimeBars } from "./time-bars";
+import { LOCALE } from "@/lib/region";
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -192,7 +193,7 @@ export function SalesSection({
           {data.completeFrom && (
             <p className="text-[11px] text-text-3">
               Los tiempos usan movimientos registrados desde el{" "}
-              {new Date(data.completeFrom).toLocaleDateString("es-MX", {
+              {new Date(data.completeFrom).toLocaleDateString(LOCALE, {
                 day: "numeric",
                 month: "long",
                 year: "numeric",

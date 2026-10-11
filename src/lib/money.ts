@@ -10,6 +10,8 @@
  * haría que una instalación fuera de su país sumara mal sin avisar.
  */
 
+import { LOCALE, REGION_CURRENCY } from "@/lib/region";
+
 /**
  * Monedas ISO-4217 que puede elegir un negocio, agrupadas para el selector.
  *
@@ -65,7 +67,7 @@ export const CURRENCIES = CURRENCY_OPTIONS.map((c) => c.code) as [
   ...Currency[],
 ];
 
-export const DEFAULT_CURRENCY: Currency = "MXN";
+export const DEFAULT_CURRENCY: Currency = REGION_CURRENCY;
 
 export function isCurrency(v: unknown): v is Currency {
   return typeof v === "string" && (CURRENCIES as readonly string[]).includes(v);
@@ -89,7 +91,7 @@ export function sumable(
 export function formatMoneyCents(
   cents: number | null | undefined,
   currency: string,
-  locale = "es-MX"
+  locale = LOCALE
 ): string | null {
   if (cents === null || cents === undefined) return null;
   try {
