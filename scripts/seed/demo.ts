@@ -1,6 +1,7 @@
 /**
  * CLI del seed demo: `pnpm seed:demo` (local) o `node seed-demo.mjs` dentro
- * del contenedor. Acepta --force para recargar aunque haya datos.
+ * del contenedor. Acepta --force para recargar aunque haya datos y
+ * --negocio=<id> para elegir el rubro (sin él, el de la región).
  * Se bundlea con esbuild (alias @ → ./src).
  */
 import { readFileSync } from "node:fs";
@@ -9,6 +10,7 @@ import postgres from "postgres";
 import { PG_CONNECTION_OPTIONS } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { seedDemo, isDomainEmpty } from "@/server/seed/demo";
+import { NEGOCIOS_DEMO, negocioDemo } from "@/server/seed/demos";
 
 function loadEnvVar(name: string): string | undefined {
   if (process.env[name]) return process.env[name];
@@ -19,6 +21,17 @@ function loadEnvVar(name: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+const flagNegocio = process.argv
+  .find((a) => a.startsWith("--negocio="))
+  ?.slice("--negocio=".length);
+const negocio = negocioDemo(flagNegocio);
+if (!negocio) {
+  console.error(
+    `[seed] Negocio demo desconocido: ${flagNegocio}. Opciones: ${Object.keys(NEGOCIOS_DEMO).join(", ")}`
+  );
+  process.exit(1);
 }
 
 const url = loadEnvVar("DATABASE_URL");
@@ -49,9 +62,9 @@ if (!force && !(await isDomainEmpty(db, org.id))) {
   process.exit(1);
 }
 
-const result = await seedDemo(db, org.id);
+const result = await seedDemo(db, org.id, negocio);
 console.log(
-  `[seed] Ferretería El Martillo cargada: ${result.contacts} contactos, ${result.kbEntries} entradas de KB, 1 corrida de ejemplo`
+  `[seed] ${result.negocio} cargado: ${result.contacts} contactos, ${result.bookings} citas, ${result.kbEntries} entradas de KB, 1 corrida de ejemplo`
 );
 await sql.end();
 process.exit(0);

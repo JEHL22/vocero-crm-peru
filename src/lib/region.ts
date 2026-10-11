@@ -22,5 +22,8 @@ export const REGION_CURRENCY = "PEN";
 /** Código de idioma que Meta acepta para plantillas (`template-languages.ts`). */
 export const REGION_TEMPLATE_LANGUAGE = "es_PE";
 
+/** Negocio que carga «Cargar datos de demostración» (`server/seed/demos`). */
+export const REGION_DEMO = "fisioterapia";
+
 /** Para las ayudas de la UI: "incluye el código de país (51 para Perú)". */
 export const REGION_COUNTRY = { name: "Perú", dialCode: "51" } as const;

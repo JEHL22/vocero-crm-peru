@@ -27,6 +27,8 @@ const RUTAS = [
   "settings/zoom/test",
   "calendar/settings",
   "calendar/reminders",
+  // Reescribe el perfil del agente y el KB.
+  "seed/demo",
 ];
 
 describe("rutas de configuración", () => {

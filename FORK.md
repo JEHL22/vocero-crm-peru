@@ -14,11 +14,12 @@ Rama de trabajo: `peru/base`.
 | Firma del webhook obligatoria en producción | `src/server/inbox/webhook.ts` (`faltaFirmaObligatoria`) · `pnpm doctor` | Sin `META_APP_SECRET`, quien conozca la URL podía inyectar mensajes |
 | Imagen propia `vocero-crm-peru` + respaldo diario | `docker-compose.yml` (servicio `backup` → `./backups`) | Que nunca corra la imagen oficial sin el fork; el original no respalda nada |
 | Recordatorios de cita 24 h / 2 h | `src/server/recordatorios/` · migración `0018` · spec `specs/900-recordatorios` | Lo que más vende a consultorios: menos citas perdidas |
+| Negocio demo peruano «Fisioterapia Equilibrio» (soles, Yape, citas) | `src/server/seed/demos/` (datos por rubro) · motor `src/server/seed/demo.ts` · `REGION_DEMO` · spec `specs/901-demo-peru` | La demo y el video de venta tienen que parecerse al cliente; los contactos demo no tienen teléfono, así que el demo nunca le escribe a nadie |
 
 Guardarraíles del fork (si una actualización del upstream los rompe, fallan):
 `tests/unit/region.test.ts`, `rutas-de-configuracion.test.ts`,
-`firma-obligatoria.test.ts`, `recordatorios-reglas.test.ts` y el E2E
-`pnpm test:e2e:recordatorios`.
+`firma-obligatoria.test.ts`, `recordatorios-reglas.test.ts`, `demos.test.ts`
+y los E2E `pnpm test:e2e:recordatorios` y `pnpm test:e2e:demo`.
 
 ## Traer cambios del original
 
@@ -36,6 +37,5 @@ No actualizar a 2.x sin revisar qué rompe.
 - Notas de voz: hoy la IA ignora los audios (`src/server/ai/pipeline.ts` solo
   pasa `m.text`).
 - Botones Confirmar / Cancelar en el recordatorio.
-- Negocio de demostración peruano (el seed sigue siendo la ferretería en MXN).
 - `render.yaml`, `fly.toml`, `railway.toml` e `INSTALL-IA.md` siguen apuntando
   a la imagen oficial: para el fork, construir desde este repo.
