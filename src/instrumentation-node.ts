@@ -3,6 +3,22 @@ import { getDb, schema } from "@/lib/db";
 import { mediaDirStatus } from "@/server/media-dir";
 import { leerConfigDespacho } from "@/server/brains/config";
 import { iniciarWorker, tanda } from "@/server/dispatch/worker";
+import { agendaEnabled } from "@/server/agenda/flag";
+import {
+  iniciarRecordatorios,
+  tandaRecordatorios,
+} from "@/server/recordatorios/worker";
+
+/**
+ * Fork 900 — Enciende el barrido de recordatorios de cita. Solo con la agenda
+ * encendida: sin `AGENDA` no hay citas que recordar. Que esté corriendo no
+ * manda nada por sí mismo: hace falta elegir la plantilla en Ajustes → Agenda.
+ */
+export function startReminders(): void {
+  if (!agendaEnabled()) return;
+  iniciarRecordatorios();
+  void tandaRecordatorios();
+}
 
 /**
  * 008 — Aviso al arranque si MEDIA_DIR no es escribible. Sin esto, el primer

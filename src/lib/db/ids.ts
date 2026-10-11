@@ -33,6 +33,9 @@ const prefixes = {
   aiCredentials: "aicred",
   // 021 — despacho al cerebro
   dispatch: "dsp",
+  // Fork 900 — recordatorios de cita
+  reminderSettings: "rms",
+  bookingReminder: "brm",
 } as const;
 
 export type IdKind = keyof typeof prefixes;

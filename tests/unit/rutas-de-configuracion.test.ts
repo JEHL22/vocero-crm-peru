@@ -26,6 +26,7 @@ const RUTAS = [
   "settings/zoom",
   "settings/zoom/test",
   "calendar/settings",
+  "calendar/reminders",
 ];
 
 describe("rutas de configuración", () => {
