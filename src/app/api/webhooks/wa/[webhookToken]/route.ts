@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { getEnv } from "@/lib/env";
 import {
+  faltaFirmaObligatoria,
   isValidSignature,
   isValidWebhookToken,
   type WebhookPayload,
@@ -11,7 +12,8 @@ import { processTemplateStatusValue } from "@/server/whatsapp/template-events";
 /**
  * Webhook público de WhatsApp (contrato webhook.md).
  * Capa 1: el segmento [webhookToken] debe coincidir (si no → 404 sin efectos).
- * Capa 2: firma x-hub-signature-256 solo si META_APP_SECRET está configurado.
+ * Capa 2: firma x-hub-signature-256. Fork: obligatoria en producción
+ * (`faltaFirmaObligatoria`); fuera de producción, solo si hay META_APP_SECRET.
  * El POST siempre responde 200 tras validar; el procesamiento va en after().
  */
 export const dynamic = "force-dynamic";
@@ -41,6 +43,19 @@ export async function POST(req: Request, { params }: Params) {
   const env = getEnv();
   if (!isValidWebhookToken(webhookToken, env.META_WEBHOOK_VERIFY_TOKEN)) {
     return new Response(null, { status: 404 });
+  }
+
+  if (
+    faltaFirmaObligatoria({
+      nodeEnv: process.env.NODE_ENV,
+      appSecret: env.META_APP_SECRET,
+      modoFirma: process.env.WEBHOOK_FIRMA,
+    })
+  ) {
+    console.error(
+      "[webhook] rechazado: falta META_APP_SECRET en producción (developers.facebook.com → tu app → Configuración → Básica). Ver pnpm doctor."
+    );
+    return new Response(null, { status: 401 });
   }
 
   const rawBody = await req.text();

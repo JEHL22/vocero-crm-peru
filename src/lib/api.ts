@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { requireSession, UnauthorizedError, type SessionContext } from "@/lib/auth/session";
+import { canConfigure } from "@/lib/auth/roles";
 
 /** Respuesta de error estándar de la API interna (contrato api.md). */
 export function apiError(
@@ -34,6 +35,30 @@ export function withAuth<Args extends unknown[]>(
       return apiError(500, "internal", "Error interno");
     }
   };
+}
+
+/**
+ * Como `withAuth`, pero solo para quien puede CONFIGURAR la instancia (owner o
+ * admin, `lib/auth/roles.ts`); un `member` recibe 403.
+ *
+ * Para las rutas que guardan credenciales o cambian cómo opera el negocio
+ * (número de WhatsApp, llave de IA, Zoom, Google, CAPI, agenda…). La UI ya le
+ * esconde esas pantallas a un miembro, pero la API lo atendía igual: con su
+ * sesión podía cambiar o desconectar el número.
+ */
+export function withConfigAuth<Args extends unknown[]>(
+  handler: (session: SessionContext, ...args: Args) => Promise<Response>
+): (...args: Args) => Promise<Response> {
+  return withAuth(async (session, ...args: Args) => {
+    if (!canConfigure(session.role)) {
+      return apiError(
+        403,
+        "forbidden",
+        "Solo el propietario puede cambiar esta configuración"
+      );
+    }
+    return handler(session, ...args);
+  });
 }
 
 /** Parsea el body JSON con un esquema Zod; inválido → Response 422. */

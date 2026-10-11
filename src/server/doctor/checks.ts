@@ -526,6 +526,47 @@ export function checkAi(env: Env): CheckResult {
   };
 }
 
+/* ---------- Firma del webhook (fork: obligatoria en producción) ---------- */
+
+/**
+ * Sin `META_APP_SECRET`, el contenedor de producción rechaza cada mensaje que
+ * llega de Meta (`faltaFirmaObligatoria`). El doctor suele correr en el host,
+ * fuera de producción, así que no basta con mirar NODE_ENV: es una ✗ salvo en
+ * desarrollo con mocks o con la firma apagada a propósito.
+ */
+export function checkFirmaWebhook(
+  source: Record<string, string | undefined>
+): CheckResult {
+  const label = "META_APP_SECRET";
+  if (source.META_APP_SECRET) {
+    return { status: "ok", label, detail: "definida: cada webhook se valida con su firma" };
+  }
+  if (source.WEBHOOK_FIRMA === "opcional") {
+    return {
+      status: "warn",
+      label,
+      detail: "no definida y WEBHOOK_FIRMA=opcional: el webhook acepta mensajes sin firma",
+      fix: "solo si un intermediario te reenvía los webhooks; si no, pon META_APP_SECRET y quita WEBHOOK_FIRMA",
+    };
+  }
+  const fix =
+    "en .env: META_APP_SECRET=<App Secret> (developers.facebook.com → tu app → Configuración → Básica)";
+  if (source.WA_MOCK_ENABLED === "true") {
+    return {
+      status: "warn",
+      label,
+      detail: "no definida: sirve con los mocks, pero en producción el webhook rechazará todos los mensajes",
+      fix,
+    };
+  }
+  return {
+    status: "fail",
+    label,
+    detail: "no definida: en producción el webhook rechaza todos los mensajes de Meta",
+    fix,
+  };
+}
+
 /* ---------- Despacho al cerebro (opcional) ---------- */
 
 /**

@@ -12,6 +12,27 @@ export function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(ha, hb);
 }
 
+/**
+ * Fork — En producción la capa 2 deja de ser opcional. La URL secreta sola no
+ * basta: viaja en el panel de Meta, en capturas y en logs de proxies, y quien
+ * la tenga podría inyectar mensajes falsos que el agente contesta (y cobra).
+ *
+ * Sin `META_APP_SECRET`, un POST en producción se rechaza. La única salida es
+ * apagarlo a propósito con `WEBHOOK_FIRMA=opcional`, para un despliegue que
+ * recibe los webhooks reenviados por un intermediario que no conserva la firma.
+ */
+export function faltaFirmaObligatoria(source: {
+  nodeEnv: string | undefined;
+  appSecret: string | undefined;
+  modoFirma: string | undefined;
+}): boolean {
+  return (
+    source.nodeEnv === "production" &&
+    !source.appSecret &&
+    source.modoFirma !== "opcional"
+  );
+}
+
 /** Capa 1: el segmento de la ruta debe coincidir con el verify token. */
 export function isValidWebhookToken(
   segment: string,

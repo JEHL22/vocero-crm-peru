@@ -17,6 +17,7 @@ import {
   checkAi,
   checkDispatch,
   checkDatabase,
+  checkFirmaWebhook,
   checkMediaDir,
   checkWhatsApp,
   evaluateComposeEnv,
@@ -80,6 +81,7 @@ if (!env) {
       skip("WhatsApp", "sin base de datos no se pueden leer las conexiones guardadas"),
     ]);
   }
+  section("Seguridad del webhook", [checkFirmaWebhook(process.env)]);
   section("IA (opcional)", [checkAi(env)]);
   section("Cerebro externo (opcional)", [checkDispatch(process.env)]);
 }
