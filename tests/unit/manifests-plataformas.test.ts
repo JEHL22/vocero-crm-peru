@@ -201,8 +201,10 @@ describe("railway.toml: solo build, healthcheck y reinicio; el resto, con la CLI
 });
 
 describe("la documentación lleva a los manifests", () => {
-  it("el README tiene la sección y enlaza los tres; INSTALL-IA.md apunta a ella", () => {
-    const readme = leer("README.md");
+  it("la guía original tiene la sección y enlaza los tres; INSTALL-IA.md apunta a ella", () => {
+    // Fork Perú: el README.md es el del fork; la guía de despliegue completa
+    // del original vive en README-original.md.
+    const readme = leer("README-original.md");
     expect(readme).toMatch(/^### Otras plataformas/m);
     for (const archivo of ["render.yaml", "fly.toml", "railway.toml"]) {
       expect(readme).toContain(`](${archivo})`);

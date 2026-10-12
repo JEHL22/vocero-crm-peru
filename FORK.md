@@ -14,6 +14,7 @@ Rama de trabajo: `peru/base`.
 | Firma del webhook obligatoria en producción | `src/server/inbox/webhook.ts` (`faltaFirmaObligatoria`) · `pnpm doctor` | Sin `META_APP_SECRET`, quien conozca la URL podía inyectar mensajes |
 | Imagen propia `vocero-crm-peru` + respaldo diario | `docker-compose.yml` (servicio `backup` → `./backups`) | Que nunca corra la imagen oficial sin el fork; el original no respalda nada |
 | Recordatorios de cita 24 h / 2 h | `src/server/recordatorios/` · migración `0018` · spec `specs/900-recordatorios` | Lo que más vende a consultorios: menos citas perdidas |
+| README propio (el del original queda en `README-original.md`, con el crédito a Kevin) | `README.md` · `README-original.md` | Quien abre el repo ve el producto del fork; la guía de despliegue y de conexión del número de WhatsApp sigue disponible |
 | Negocio demo peruano «Fisioterapia Equilibrio» (soles, Yape, citas) | `src/server/seed/demos/` (datos por rubro) · motor `src/server/seed/demo.ts` · `REGION_DEMO` · spec `specs/901-demo-peru` | La demo y el video de venta tienen que parecerse al cliente; los contactos demo no tienen teléfono, así que el demo nunca le escribe a nadie |
 
 Guardarraíles del fork (si una actualización del upstream los rompe, fallan):
@@ -31,6 +32,9 @@ pnpm typecheck && pnpm lint && pnpm test && pnpm build
 
 Ojo con: la 2.0 planea retirar el agente incluido (issue #106 del upstream).
 No actualizar a 2.x sin revisar qué rompe.
+
+Al traer el upstream, su README llega como conflicto en `README.md`: quédate
+con el tuyo y pasa lo nuevo de Kevin a `README-original.md`.
 
 ## Pendiente
 

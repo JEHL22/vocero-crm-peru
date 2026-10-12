@@ -20,7 +20,7 @@ código.
 **Render, Fly o Railway**: este guion es para Coolify y docker compose. Para
 esas plataformas hay un manifest por cada una en la raíz del repo
 (`render.yaml`, `fly.toml`, `railway.toml`), con lo que queda a mano escrito
-dentro: README → «Instalación» → «Otras plataformas».
+dentro: README-original.md → «Instalación» → «Otras plataformas».
 
 ## Reglas para el asistente
 

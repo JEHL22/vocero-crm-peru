@@ -70,7 +70,7 @@ Banderas de despliegue (apagadas por defecto; su código viaja siempre en `main`
 | `CHANNELS=whatsapp,instagram,messenger` | Canales extra: webhooks `/api/webhooks/ig` y `/api/webhooks/messenger`, Ajustes → Messenger, credenciales por canal, distintivo en la bandeja (`src/server/channels/enabled.ts`) |
 | `ATRIBUCION=on` | Guardado del `ctwa_clid`, reporte a la Conversions API de Meta, Ajustes → Anuncios y `/api/settings/capi` (`src/server/attribution/flag.ts`). El anuncio de origen se ve siempre, con o sin bandera |
 
-Apagada, cada superficie responde 404 (no 403). El despliegue en producción está en el README («Instalación»: Rutas A y B, y «Otras plataformas» con `render.yaml`, `fly.toml` y `railway.toml`) y en `INSTALL-IA.md`; no se repite aquí.
+Apagada, cada superficie responde 404 (no 403). El despliegue en producción está en el README del fork y, completo, en `README-original.md` («Instalación»: Rutas A y B, y «Otras plataformas» con `render.yaml`, `fly.toml` y `railway.toml`) y en `INSTALL-IA.md`; no se repite aquí.
 
 ## Mapa del código
 
