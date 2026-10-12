@@ -1,5 +1,7 @@
 # Postgres local para desarrollo. Uso: docker compose -f docker-compose.dev.yml up -d
 # `name` propio: evita colisionar con el proyecto del docker-compose.yml (Ruta B).
+# Puerto del host: POSTGRES_DEV_PORT en .env (5432 por defecto). Si otro Postgres
+# ya ocupa el 5432, pon otro (p. ej. 5433) y el mismo en DATABASE_URL.
 name: vocero-dev
 
 services:
@@ -11,7 +13,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: vocero
     ports:
-      - "5432:5432"
+      - "${POSTGRES_DEV_PORT:-5432}:5432"
     volumes:
       - vocero_dev_pg:/var/lib/postgresql/data
     healthcheck:
