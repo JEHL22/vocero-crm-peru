@@ -19,6 +19,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const migrationsFolder =
   process.env.MIGRATIONS_DIR ?? path.join(here, "drizzle");
 
+const forkMigrationsFolder =
+  process.env.FORK_MIGRATIONS_DIR ?? path.join(here, "drizzle-fork");
+
 const maxAttempts = 15;
 for (let attempt = 1; attempt <= maxAttempts; attempt++) {
   // TimeZone UTC: invariante de tiempo del proyecto (ver src/lib/db/index.ts).
@@ -29,6 +32,12 @@ for (let attempt = 1; attempt <= maxAttempts; attempt++) {
   });
   try {
     await migrate(drizzle(sql), { migrationsFolder });
+    // Fork Perú: después de las del original, las tablas propias del fork,
+    // con su propio registro (ver drizzle.fork.config.ts).
+    await migrate(drizzle(sql), {
+      migrationsFolder: forkMigrationsFolder,
+      migrationsTable: "__drizzle_migrations_fork",
+    });
     console.log("[migrate] migraciones aplicadas");
     await sql.end();
     process.exit(0);

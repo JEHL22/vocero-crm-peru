@@ -1,7 +1,14 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { getEnv } from "@/lib/env";
-import * as schema from "./schema";
+import * as schemaOriginal from "./schema";
+import * as schemaFork from "./schema-fork";
+
+/**
+ * Fork: las tablas del original más las propias del fork (`schema-fork.ts`),
+ * en un solo objeto. El código las usa igual: `schema.reminderSettings`.
+ */
+const schema = { ...schemaOriginal, ...schemaFork };
 
 /**
  * Opciones de conexión comunes a TODA conexión que abra este repo (app, seeds,

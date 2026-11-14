@@ -27,3 +27,12 @@ export const REGION_DEMO = "fisioterapia";
 
 /** Para las ayudas de la UI: "incluye el código de país (51 para Perú)". */
 export const REGION_COUNTRY = { name: "Perú", dialCode: "51" } as const;
+
+/**
+ * Tono con el que nace el agente de una organización nueva (se cambia en la
+ * pantalla Agente). Desde la 2.0 quien conversa es el cerebro (Nea), que por
+ * defecto habla un español neutro y obedece el tono del negocio: aquí es donde
+ * el fork le pide escribir como se escribe en Perú.
+ */
+export const REGION_AGENT_TONE =
+  "Español de Perú, claro y cordial, sin modismos de otros países.";

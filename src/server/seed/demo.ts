@@ -11,6 +11,7 @@ import {
 } from "@/lib/time/slots";
 import { negocioDemo, type NegocioDemo } from "@/server/seed/demos";
 import type { CitaDemo } from "@/server/seed/demos/tipos";
+import { RESPUESTAS_DEMO } from "@/server/quick-replies";
 
 /**
  * Motor del negocio de demostración (FR-075). Los DATOS de cada rubro viven
@@ -327,6 +328,22 @@ async function cargar(
       transcript: c.transcript,
     });
   }
+
+  // 049 — Respuestas rápidas para probar el «/» del compositor. Las del rubro
+  // si las trae; si no, las genéricas del original. No pisa ni duplica las que
+  // el negocio ya tenga con el mismo atajo.
+  await tx
+    .insert(schema.quickReply)
+    .values(
+      (negocio.respuestasRapidas ?? RESPUESTAS_DEMO).map((r) => ({
+        id: newId("quickReply"),
+        organizationId,
+        ...r,
+      }))
+    )
+    .onConflictDoNothing({
+      target: [schema.quickReply.organizationId, schema.quickReply.atajo],
+    });
 
   return {
     negocio: negocio.nombre,

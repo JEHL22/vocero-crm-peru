@@ -157,6 +157,12 @@ export const FISIOTERAPIA: NegocioDemo = {
       "Escala a una persona si preguntan por seguros o EPS, si hay un reclamo de pago, si es una urgencia o si lo piden explícitamente.",
     greeting: "¡Hola! Soy Sofía, la asistente de Fisioterapia Equilibrio 💙 ¿En qué le puedo ayudar?",
   },
+  respuestasRapidas: [
+    { atajo: "hola", texto: "¡Hola, {nombre}! Gracias por escribir a Fisioterapia Equilibrio. ¿En qué le podemos ayudar?" },
+    { atajo: "horario", texto: "Atendemos de lunes a viernes de 8:00 a 20:00 y sábados de 8:00 a 13:00. Domingos y feriados cerrado." },
+    { atajo: "pago", texto: "Puede pagar en efectivo, Yape, Plin, tarjeta o transferencia BCP o Interbank. Le entregamos su boleta o factura al venir." },
+    { atajo: "ubicacion", texto: "Estamos en Lima. Si desea, le envío la ubicación exacta para que llegue sin problema." },
+  ],
   laboratorio: {
     score: 83,
     casos: [

@@ -5,11 +5,20 @@
  */
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME === "nodejs") {
-    const { checkMediaDir, cleanupOrphanRuns, resumeDispatch, startReminders } =
-      await import("./instrumentation-node");
+    const {
+      checkMediaDir,
+      cleanupOrphanRuns,
+      encryptLegacySecrets,
+      resumeDispatch,
+      resumeWebhooks,
+      startReminders,
+    } = await import("./instrumentation-node");
     await checkMediaDir();
     await cleanupOrphanRuns();
+    await encryptLegacySecrets();
     resumeDispatch();
+    resumeWebhooks();
+    // Fork 900 — recordatorios de cita.
     startReminders();
   }
 }

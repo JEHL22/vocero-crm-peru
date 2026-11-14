@@ -1,0 +1,8 @@
+# Solo para scripts/e2e-par-real.mjs: publica el CRM en el puerto 3270 y deja
+# que Meta sea el simulador de la app de desarrollo. NO usar en un cliente.
+services:
+  app:
+    ports:
+      - "3270:3000"
+    environment:
+      META_GRAPH_BASE_URL: ${META_GRAPH_BASE_URL}

@@ -1,6 +1,7 @@
 import { count, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
+import { REGION_AGENT_TONE } from "@/lib/region";
 
 /** Etapas sembradas del pipeline (US2). */
 const SEED_STAGES: { name: string; kind: "open" | "won" | "lost" }[] = [
@@ -54,6 +55,8 @@ export async function onUserCreated(userId: string, userName: string) {
     await tx.insert(schema.agentProfile).values({
       id: newId("agentProfile"),
       organizationId: orgId,
+      // Fork Perú: el agente nace escribiendo como en Perú (editable).
+      tone: REGION_AGENT_TONE,
     });
   });
 }

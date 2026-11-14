@@ -95,6 +95,11 @@ export type NegocioDemo = {
     greeting: string;
   };
   laboratorio: { score: number; casos: CasoLaboratorioDemo[] };
+  /**
+   * 049 — Respuestas rápidas («/atajo» en el compositor) del rubro. Sin ellas
+   * se cargan las genéricas del original.
+   */
+  respuestasRapidas?: { atajo: string; texto: string }[];
   /** Sin agenda, el negocio no siembra horario ni citas. */
   agenda?: {
     /** Hora de PARED, como `calendar_settings.weekly_hours`. */

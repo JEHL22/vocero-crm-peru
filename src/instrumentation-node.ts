@@ -3,6 +3,8 @@ import { getDb, schema } from "@/lib/db";
 import { mediaDirStatus } from "@/server/media-dir";
 import { leerConfigDespacho } from "@/server/brains/config";
 import { iniciarWorker, tanda } from "@/server/dispatch/worker";
+import { cifrarSecretosEnClaro } from "@/server/zernio/secreto-guardado";
+import { barrido, iniciarBarrido } from "@/server/webhooks/worker";
 import { agendaEnabled } from "@/server/agenda/flag";
 import {
   iniciarRecordatorios,
@@ -37,6 +39,14 @@ export async function checkMediaDir(): Promise<void> {
   // Sin entorno válido no hay nada que sondear: lo reporta, con detalle, el
   // primer getEnv() de la app.
   if (!media || media.writable) return;
+  if (media.store === "bucket") {
+    // 037 — Sin decir el endpoint completo ni las llaves: solo el host.
+    console.error(
+      `[boot] MEDIA_STORE=bucket pero el bucket${media.dir ? ` (${media.dir})` : ""} no acepta escrituras (${media.code}): los adjuntos, el logo y el icono se guardan en disco mientras tanto. ` +
+        "Revisa MEDIA_BUCKET_ENDPOINT, MEDIA_BUCKET_NAME, MEDIA_BUCKET_KEY_ID y MEDIA_BUCKET_SECRET, y que el bucket exista."
+    );
+    return;
+  }
   console.error(
     `[boot] MEDIA_DIR=${media.dir} no es escribible (${media.code}): los adjuntos entrantes, el logo y el icono NO se van a poder guardar. ` +
       "En Docker: monta un volumen persistente en /data (la imagen ya usa /data/media) y arranca el contenedor como root —el default—, " +
@@ -72,6 +82,27 @@ export async function cleanupOrphanRuns(): Promise<void> {
 }
 
 /**
+ * 030 — Cifra los secretos de firma de Zernio que una versión anterior guardó
+ * en claro. Va aquí y no en `migrate.mjs` porque cifrar necesita la
+ * `ENCRYPTION_KEY` validada y el mismo `encryptSecret` que el token, y porque
+ * así corre también con `next dev` (spec 030, D3). Nunca tumba el arranque:
+ * mientras una fila no esté cifrada, su secreto se sigue leyendo (D5).
+ */
+export async function encryptLegacySecrets(): Promise<void> {
+  try {
+    const cifrados = await cifrarSecretosEnClaro();
+    if (cifrados > 0) {
+      console.log(`[boot] ${cifrados} secreto(s) de firma de Zernio cifrado(s) en reposo`);
+    }
+  } catch (err) {
+    console.error(
+      "[boot] no se pudieron cifrar los secretos de firma de Zernio guardados en claro; se reintenta en el próximo arranque:",
+      err instanceof Error ? err.message : "error desconocido"
+    );
+  }
+}
+
+/**
  * 021 — Reanuda el despacho al arrancar. Sin esto, un turno que quedó
  * pendiente o a medio reintentar cuando el contenedor se reinició esperaría a
  * que llegara OTRO mensaje para que alguien encendiera el worker.
@@ -97,4 +128,14 @@ export function resumeDispatch(): void {
       "[boot] BRAIN_DISPATCH_URL está definida pero falta BOT_API_KEY (mínimo 16 caracteres): el despacho al cerebro queda INACTIVO."
     );
   }
+}
+
+/**
+ * 047 — Arranca el barrido de los eventos de webhook. Siempre: la ingesta es
+ * del núcleo. La primera pasada retoma lo que el reinicio dejó a medias (un
+ * evento en proceso cuya reserva venció, o uno pendiente de reintento).
+ */
+export function resumeWebhooks(): void {
+  iniciarBarrido();
+  void barrido();
 }

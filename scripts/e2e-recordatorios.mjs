@@ -152,11 +152,17 @@ async function main() {
     method: "POST",
     body: JSON.stringify({ phoneNumberId: PN, from: FROM, name: NOMBRE, text: "Hola, quiero una cita" }),
   });
-  const [fila] = await sql`
-    select c.id as contact_id, cv.id as conversation_id, c.organization_id
-    from contact c join conversation cv on cv.contact_id = c.id
-    where c.wa_identity = ${FROM} and cv.is_test = false
-    order by cv.last_message_at desc nulls last limit 1`;
+  // 2.2 (047): el webhook se guarda y se procesa un instante DESPUÉS de
+  // acusar recibo, así que la conversación puede tardar en aparecer.
+  let fila;
+  for (const fin = Date.now() + 15_000; !fila && Date.now() < fin; ) {
+    [fila] = await sql`
+      select c.id as contact_id, cv.id as conversation_id, c.organization_id
+      from contact c join conversation cv on cv.contact_id = c.id
+      where c.wa_identity = ${FROM} and cv.is_test = false
+      order by cv.last_message_at desc nulls last limit 1`;
+    if (!fila) await new Promise((r) => setTimeout(r, 300));
+  }
   ok("cliente con conversación de WhatsApp", Boolean(fila?.conversation_id));
   const base = {
     orgId: fila.organization_id,

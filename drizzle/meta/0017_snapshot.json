@@ -1,5 +1,5 @@
 {
-  "id": "cf2017bf-b85c-48ce-92bc-a6696441c713",
+  "id": "d9e8534d-30f5-4dc0-a238-94fe5e1949a6",
   "prevId": "ab36e222-ff78-4f8c-9028-a7d3048db246",
   "version": "7",
   "dialect": "postgresql",
@@ -1105,7 +1105,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'America/Lima'"
+          "default": "'America/Mexico_City'"
         },
         "connector": {
           "name": "connector",
@@ -1873,6 +1873,12 @@
         "leased_until": {
           "name": "leased_until",
           "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "message_ids": {
+          "name": "message_ids",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
