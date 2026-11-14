@@ -47,3 +47,8 @@ scratch/
 
 # Fork: respaldos locales del servicio backup (docker-compose.yml)
 backups/
+
+# --- Notas personales, solo en tu PC (no se suben al repo) ---
+# Todo lo que pongas en docs/local/ queda fuera de git: guías de trabajo,
+# apuntes de venta, datos de clientes.
+docs/local/

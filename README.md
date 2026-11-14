@@ -23,11 +23,15 @@ motivo de cada cambio y cómo traer actualizaciones del original, está en
 
 ## Probarlo en tu máquina
 
-Necesitas Node 20 o más, pnpm (`corepack enable`) y PostgreSQL.
+En corto:
+
+Necesitas Node 20 o más, pnpm (`corepack enable`) y Docker.
 
 ```bash
 pnpm install
 pnpm init-env      # crea el .env con los secretos ya generados
+docker compose -f docker-compose.dev.yml up -d   # Postgres local
+pnpm db:migrate    # crea las tablas
 pnpm doctor        # valida el .env y prueba la base de datos
 pnpm dev           # http://localhost:3000
 ```
@@ -50,6 +54,9 @@ pnpm install && pnpm init-env --domain crm.tudominio.com
 pnpm doctor
 docker compose up -d --build
 ```
+
+Paso a paso, como instalación real en el servidor de un cliente:
+[`docs/instalar-en-cliente.md`](docs/instalar-en-cliente.md).
 
 Usa **siempre `--build`**: la imagen del fork (`vocero-crm-peru`) no existe en
 ningún registro y se construye desde este código. Caddy emite el HTTPS solo, y
