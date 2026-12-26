@@ -1,22 +1,23 @@
 # Fork Perú de Vocero CRM
 
-Base: [kevinrivm/vocero-crm](https://github.com/kevinrivm/vocero-crm) **v2.7.0**
+Base: [kevinrivm/vocero-crm](https://github.com/kevinrivm/vocero-crm) **v2.18.0**
 (MIT, © 2026 Kevin Belier; el aviso de copyright de `LICENSE` se conserva).
-El agente es [Nea](https://github.com/kevinrivm/nea-agent) 2.0.2 (MIT), sin
+El agente es [Nea](https://github.com/kevinrivm/nea-agent) 2.1.0 (MIT), sin
 modificar: se usa su imagen publicada.
 
-Rama de trabajo: `peru/v2`. La rama `peru/base` es el fork sobre la 1.5.0, tal
-como estaba antes de traer la 2.7.
+Rama de trabajo: `peru/v2.18`. Quedan como historia `peru/v2` (sobre la 2.7.0) y
+`peru/base` (sobre la 1.5.0).
 
 ## Qué cambia respecto del original
 
 | Cambio | Dónde | Por qué |
 |---|---|---|
-| Región Perú: locale `es-PE`, zona `America/Lima`, moneda `PEN`, plantillas `es_PE`, código 51 | `src/lib/region.ts` (un solo lugar) | Con `es-MX` los soles salían «PEN 1,234.50»; la agenda y Resultados cortaban los días en hora de México |
+| Región Perú: locale `es-PE`, zona `America/Lima`, moneda `PEN`, plantillas `es_PE`, código 51 | `src/lib/region.ts` (un solo lugar) · `intlLocale` en `src/lib/i18n/locale.ts` · textos en `src/lib/i18n/catalogs/peru.ts` | Con `es-MX` los soles salían «PEN 1,234.50»; la agenda y Resultados cortaban los días en hora de México |
 | El agente habla como en Perú | `REGION_AGENT_TONE` en `src/lib/region.ts`, puesto como tono inicial en `src/server/auth/on-signup.ts` · `AGENT_TIMEZONE=America/Lima` para Nea en `docker-compose.yml` | Desde la 2.0 el prompt vive en Nea, que habla español neutro y obedece el tono del negocio. El dueño lo puede cambiar en la pantalla Agente |
-| Configuración solo para el dueño (`withConfigAuth`) | `src/lib/api.ts` + rutas de `settings/*` y `calendar/*` | Un miembro del equipo podía cambiar o desconectar el número por la API |
 | Firma del webhook obligatoria en producción | `src/server/inbox/webhook.ts` (`faltaFirmaObligatoria`) · `pnpm doctor` | Sin `META_APP_SECRET`, quien conozca la URL podía inyectar mensajes |
 | Imagen propia `vocero-crm-peru` + respaldo diario | `docker-compose.yml` (servicio `backup` → `./backups`) | Que nunca corra la imagen oficial sin el fork; el original no respalda nada |
+| Montos con el símbolo de su moneda en las automatizaciones | `monto()` en `src/server/automatizaciones/variables.ts` | El original escribía «$1,500 PEN»: un cliente lo lee como dólares |
+| Botones Confirmar / Reprogramar / Cancelar en el recordatorio | `src/server/recordatorios/botones.ts` · un gancho (`esBoton`) en `src/server/inbox/ingest.ts` · `quickReplies` en `createTemplate` · spec `specs/903-botones-recordatorio` | Se sabe quién confirmó sin leer mensajes, y sin gastar en IA |
 | Recordatorios de cita 24 h / 2 h | `src/server/recordatorios/` · tablas en `src/lib/db/schema-fork.ts` · spec `specs/900-recordatorios` | Lo que más vende a consultorios: menos citas perdidas |
 | README propio (el del original queda en `README-original.md`, con el crédito a Kevin) | `README.md` · `README-original.md` | Quien abre el repo ve el producto del fork |
 | Negocio demo peruano «Fisioterapia Equilibrio» (soles, Yape, citas, respuestas rápidas) | `src/server/seed/demos/` · motor `src/server/seed/demo.ts` · `REGION_DEMO` · spec `specs/901-demo-peru` | La demo y el video de venta tienen que parecerse al cliente; los contactos demo no tienen teléfono, así que el demo nunca le escribe a nadie |
@@ -24,7 +25,8 @@ como estaba antes de traer la 2.7.
 
 Guardarraíles del fork (si una actualización del original los rompe, fallan):
 `tests/unit/region.test.ts`, `rutas-de-configuracion.test.ts`,
-`firma-obligatoria.test.ts`, `recordatorios-reglas.test.ts`, `demos.test.ts`,
+`firma-obligatoria.test.ts`, `recordatorios-reglas.test.ts`,
+`recordatorios-botones.test.ts`, `demos.test.ts`,
 `licencia-credito.test.ts`, `migraciones-del-fork.test.ts` y los E2E
 `pnpm test:e2e:recordatorios`, `pnpm test:e2e:demo` y
 `pnpm test:e2e:par-real`.
@@ -56,7 +58,7 @@ en la base de un cliente ya instalado. Por eso:
 
 ```bash
 git fetch upstream --tags
-git checkout -b peru/vX.Y peru/v2      # nunca directo sobre la rama que usan los clientes
+git checkout -b peru/vX.Y peru/v2.18      # nunca directo sobre la rama que usan los clientes
 git merge upstream/main                # o el tag: git merge vX.Y.Z
 ```
 
@@ -68,7 +70,9 @@ Conflictos que van a volver a salir, y cómo se resuelven:
 | `docker-compose.yml` | La imagen es `vocero-crm-peru`; conserva el servicio `backup`, `WEBHOOK_FIRMA` y `AGENT_TIMEZONE` |
 | `drizzle/`, `src/lib/db/schema.ts` | Siempre los del original (`git checkout --theirs`) |
 | `src/lib/db/index.ts`, `scripts/migrate.mjs`, `Dockerfile`, `package.json` | Conserva las líneas del fork (unión de esquemas, segunda pasada de migraciones, copia de `drizzle-fork`, scripts `db:*`) |
-| Rutas de `settings/*` | Conserva `withConfigAuth` |
+| Rutas de `settings/*` | Siempre las del original (`--theirs`): desde la 2.15 ya exigen poder configurar |
+| Pantallas con fechas o montos | Las del original: el idioma de Perú entra solo por `intlLocale` |
+| `src/server/inbox/ingest.ts`, `src/server/agenda/queries.ts` | Conserva las líneas marcadas «Fork 903» |
 
 Después del merge:
 
@@ -82,6 +86,25 @@ pnpm test:e2e:par-real      # antes de llevarlo a un cliente
 
 Si el original sube la versión de Nea, cámbiala en `docker-compose.yml`
 (`NEA_VERSION`) y vuelve a correr `pnpm test:e2e:par-real`.
+
+## Cómo se trajo la 2.18 (25-dic-2026)
+
+139 commits del original, de la 2.7.0 a la 2.18.0. Lo que cambió para el fork:
+
+- **La seguridad de Ajustes ya es del original** (2.15 y 2.17, `api-config.ts`).
+  El fork soltó su copia; queda la prueba que lo vigila. Diferencia: un miembro
+  puede leer el estado de una conexión, nunca cambiarla ni ver el secreto.
+- **El idioma de fechas y números ya pasa por un solo lugar** (`intlLocale`).
+  Once pantallas volvieron a ser idénticas a las del original.
+- **Next.js 16, React 19.3, Better Auth 1.7**: cierran una vulnerabilidad
+  crítica y dos altas.
+- Probado: una copia de la base de la 2.7 sube sin perder datos, y su esquema
+  queda igual al de una base nueva.
+
+Lo que trae de nuevo: seguimientos automáticos, reacciones, la IA que vuelve
+sola, «Esperando a una persona», buscar dentro de los mensajes, reglas de
+cuidado para salud y estética, administradores, y conectar un número que ya vive
+en la app WhatsApp Business.
 
 ## Cómo se trajo la 2.7 (13-nov-2026)
 
@@ -106,9 +129,8 @@ con el cambio de Meta de 2026, «Conectar con Meta» y parches de seguridad.
 
 - Probar con una llave real de IA: notas de voz, imágenes y una conversación
   completa de agendar con Nea.
-- Botones Confirmar / Cancelar en el recordatorio.
 - Varias agendas en paralelo (hoy es una por negocio).
-- `render.yaml`, `fly.toml`, `railway.toml` e `INSTALL-IA.md` siguen apuntando
+- `render.yaml`, `fly.toml`, `railway.toml`, `deploy/hostinger` e `INSTALL-IA.md` siguen apuntando
   a la imagen oficial: para el fork, construir desde este repo.
 - Páginas legales (privacidad, términos, eliminación de datos).
 - Pantalla para cambiar la contraseña.

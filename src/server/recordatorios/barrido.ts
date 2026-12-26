@@ -82,6 +82,7 @@ async function barrerOrganizacion(
     .select({
       bookingId: schema.bookingReminder.bookingId,
       hoursBefore: schema.bookingReminder.hoursBefore,
+      scheduledFor: schema.bookingReminder.scheduledFor,
     })
     .from(schema.bookingReminder)
     .where(
@@ -94,8 +95,11 @@ async function barrerOrganizacion(
         )
       )
     );
+  // 903: un aviso de una hora ANTERIOR de la cita no cuenta: se movió.
+  const horaActual = new Map(citas.map((c) => [c.booking.id, c.booking.scheduledAt.getTime()]));
   const porCita = new Map<string, Set<number>>();
   for (const fila of registrados) {
+    if (fila.scheduledFor.getTime() !== horaActual.get(fila.bookingId)) continue;
     const set = porCita.get(fila.bookingId) ?? new Set<number>();
     set.add(fila.hoursBefore);
     porCita.set(fila.bookingId, set);
@@ -107,19 +111,21 @@ async function barrerOrganizacion(
   for (const { booking, contact } of citas) {
     const decision = decidirRecordatorio({
       scheduledAt: booking.scheduledAt,
-      createdAt: booking.createdAt,
+      // 903: `updatedAt` y no `createdAt`: a quien le acaban de mover la cita
+      // a dentro de 5 h tampoco se le manda «le recordamos su cita».
+      sabidaDesde: booking.updatedAt,
       offsets,
       yaRegistrados: porCita.get(booking.id) ?? new Set(),
       now,
     });
 
     for (const s of decision.saltar) {
-      const reservada = await reservar(org, booking.id, s.horas, "skipped", s.motivo);
+      const reservada = await reservar(org, booking, s.horas, "skipped", s.motivo);
       if (reservada) r.saltados++;
     }
     if (decision.enviar === null) continue;
 
-    const filaId = await reservar(org, booking.id, decision.enviar, "pending", null);
+    const filaId = await reservar(org, booking, decision.enviar, "pending", null);
     if (!filaId) continue; // otro barrido se la llevó
 
     const conversationId = await conversacionDeLaCita(org, booking, contact.id);
@@ -154,10 +160,10 @@ async function barrerOrganizacion(
   return r;
 }
 
-/** Reserva la fila (cita, horas). Devuelve su id, o null si ya existía. */
+/** Reserva la fila (cita, horas, hora de la cita). Devuelve su id, o null si ya existía. */
 async function reservar(
   organizationId: string,
-  bookingId: string,
+  booking: { id: string; scheduledAt: Date },
   hoursBefore: number,
   status: "pending" | "skipped",
   detail: string | null
@@ -167,13 +173,18 @@ async function reservar(
     .values({
       id: newId("bookingReminder"),
       organizationId,
-      bookingId,
+      bookingId: booking.id,
       hoursBefore,
+      scheduledFor: booking.scheduledAt,
       status,
       detail,
     })
     .onConflictDoNothing({
-      target: [schema.bookingReminder.bookingId, schema.bookingReminder.hoursBefore],
+      target: [
+        schema.bookingReminder.bookingId,
+        schema.bookingReminder.hoursBefore,
+        schema.bookingReminder.scheduledFor,
+      ],
     })
     .returning({ id: schema.bookingReminder.id });
   return filas[0]?.id ?? null;

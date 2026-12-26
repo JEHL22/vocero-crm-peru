@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { apiError, parseBody, withConfigAuth } from "@/lib/api";
+import { apiError, parseBody, withAuth } from "@/lib/api";
 import {
   atribucionDisabledResponse,
   atribucionEnabled,
@@ -11,6 +11,7 @@ import {
   stageBelongsToOrg,
 } from "@/server/attribution/settings";
 import { getCredentialsByOrg } from "@/server/whatsapp/credentials";
+import { withConfigAuth } from "@/lib/api-config";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ export const dynamic = "force-dynamic";
  * revelar sobre un endpoint que esta instancia no tiene.
  */
 
-export const GET = withConfigAuth(async (session) => {
+export const GET = withAuth(async (session) => {
   if (!atribucionEnabled()) return atribucionDisabledResponse();
   const capi = await getCapiSettingsView(session.organizationId);
   return Response.json({ capi });

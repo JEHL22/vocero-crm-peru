@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { useCargar } from "@/components/use-cargar";
 import { LOCALE } from "@/lib/region";
 
 /**
@@ -32,6 +33,7 @@ type Reciente = {
   hoursBefore: number;
   status: "pending" | "sent" | "failed" | "skipped";
   detail: string | null;
+  response: "confirmada" | "cancelada" | null;
   createdAt: string;
   scheduledAt: string;
   contactName: string | null;
@@ -51,8 +53,7 @@ const ESTADO: Record<Reciente["status"], string> = {
   skipped: "No se mandó",
 };
 
-const EJEMPLO =
-  "Hola {{1}}, le recordamos su cita {{2}} en {{3}}. Responda SÍ para confirmar o escríbanos si necesita cambiarla.";
+const RESPUESTA = { confirmada: "el cliente confirmó", cancelada: "el cliente canceló" } as const;
 
 export function RecordatoriosCard() {
   const [datos, setDatos] = useState<Datos | null>(null);
@@ -62,7 +63,10 @@ export function RecordatoriosCard() {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function cargar() {
+  const [creando, setCreando] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
+
+  const cargar = useCallback(async () => {
     const res = await fetch("/api/calendar/reminders").catch(() => null);
     if (!res?.ok) {
       setError("No se pudieron cargar los recordatorios");
@@ -72,11 +76,24 @@ export function RecordatoriosCard() {
     setDatos(d);
     setTemplateId(d.settings.templateId ?? "");
     setHoras(d.settings.hoursBefore.length ? d.settings.hoursBefore : [24]);
-  }
-
-  useEffect(() => {
-    void cargar();
   }, []);
+  useCargar(cargar);
+
+  async function crearPlantilla() {
+    setCreando(true);
+    setError(null);
+    setAviso(null);
+    const res = await fetch("/api/calendar/reminders", { method: "POST" }).catch(() => null);
+    setCreando(false);
+    if (!res?.ok) {
+      const data = (await res?.json().catch(() => null)) as {
+        error?: { message?: string };
+      } | null;
+      setError(data?.error?.message ?? "No se pudo crear la plantilla");
+      return;
+    }
+    setAviso("Enviada a Meta. Cuando la apruebe aparecerá en la lista de arriba.");
+  }
 
   function alternar(h: number) {
     setSaved(false);
@@ -141,14 +158,25 @@ export function RecordatoriosCard() {
           </select>
           {datos.templates.length === 0 && (
             <p className="text-[11px] text-text-3">
-              Aún no tienes plantillas aprobadas. Crea una de categoría
-              «Utilidad» en{" "}
+              Aún no tienes plantillas aprobadas. Crea la de abajo o escribe la
+              tuya, de categoría «Utilidad», en{" "}
               <Link href="/settings/templates" className="underline">
                 Plantillas
               </Link>
-              , por ejemplo: «{EJEMPLO}»
+              .
             </p>
           )}
+          <div className="space-y-1 rounded-md border px-3 py-2">
+            <p className="text-xs">
+              <strong>Plantilla con botones.</strong> El cliente toca Confirmar,
+              Reprogramar o Cancelar. Confirmar y cancelar se anotan solos en
+              Citas; reprogramar lo atiende el agente o tu equipo.
+            </p>
+            <Button size="sm" variant="outline" onClick={crearPlantilla} disabled={creando}>
+              {creando ? "Enviando a Meta…" : "Crear plantilla con botones"}
+            </Button>
+            {aviso && <p className="text-xs text-brand-text">{aviso}</p>}
+          </div>
           {elegida && (
             <p className="whitespace-pre-wrap rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
               {elegida.body}
@@ -204,6 +232,7 @@ export function RecordatoriosCard() {
                     minute: "2-digit",
                   })}{" "}
                   ({r.hoursBefore} h antes)
+                  {r.response ? ` · ${RESPUESTA[r.response]}` : ""}
                   {r.detail ? ` — ${r.detail}` : ""}
                 </li>
               ))}

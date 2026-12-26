@@ -304,18 +304,18 @@ async function main() {
     await sleep(30);
     return r;
   };
-  await mover(1, { amountCents: 12_000_00, currency: "MXN" });
+  await mover(1, { amountCents: 12_000_00, currency: "PEN" });
   await mover(1, { stageId: ganada.id });
   await mover(2, { stageId: perdida.id, lossReason: "precio" });
   // Ganado, sacado y vuelto a ganar: UN trato, su monto una vez.
-  await mover(4, { amountCents: 5_000_00, currency: "MXN" });
+  await mover(4, { amountCents: 5_000_00, currency: "PEN" });
   await mover(4, { stageId: ganada.id });
   await mover(4, { stageId: abiertas[0].id });
   await mover(4, { stageId: ganada.id });
   // Ganado y devuelto al embudo: no es venta.
   await mover(7, { stageId: ganada.id });
   await mover(7, { stageId: abiertas.at(-1).id });
-  await mover(8, { amountCents: 3_000_00, currency: "MXN" });
+  await mover(8, { amountCents: 3_000_00, currency: "PEN" });
 
   // Un envío que Meta rechaza (mismo camino que e2e-send-failure).
   await api("/api/dev/wa-mock/outbox", { method: "DELETE" });
@@ -522,7 +522,9 @@ async function main() {
   const termino = await hasta(async () => {
     const r = (await api(`/api/lab/runs/${corrida.json?.runId}`)).json?.run;
     return r && r.status !== "running";
-  }, 240000, 2000);
+    // Con holgura: si el reloj de Docker va atrás del de la app (pasa en Windows),
+    // una respuesta instantánea parece vieja y el turno espera sus 45 s de silencio.
+  }, 600000, 2000);
   ok("la corrida terminó", termino);
   const labContacto = (await sql`
     select c.id, c.organization_id from contact c

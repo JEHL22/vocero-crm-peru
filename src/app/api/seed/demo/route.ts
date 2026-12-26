@@ -1,4 +1,5 @@
-import { apiError, withConfigAuth } from "@/lib/api";
+import { apiError } from "@/lib/api";
+import { withConfigAuth } from "@/lib/api-config";
 import { getDb } from "@/lib/db";
 import { isDomainEmpty, seedDemo } from "@/server/seed/demo";
 
@@ -7,7 +8,6 @@ export const dynamic = "force-dynamic";
 /**
  * Carga el negocio demo (FR-075). Solo con la BD de dominio vacía — la
  * versión por script (`pnpm seed:demo`) permite recargar con --force.
- * Solo el dueño (fork Perú): reescribe el perfil del agente y el KB.
  */
 export const POST = withConfigAuth(async (session) => {
   const db = getDb();

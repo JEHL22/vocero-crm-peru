@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { apiError, parseBody, withConfigAuth } from "@/lib/api";
+import { apiError, parseBody, withAuth } from "@/lib/api";
 import {
   desconectarCanal,
   getCredentialsByOrg,
@@ -18,10 +18,11 @@ import {
   webhookUrl,
   webhookVerifyToken,
 } from "@/server/whatsapp/webhook-url";
+import { withConfigAuth } from "@/lib/api-config";
 
 export const dynamic = "force-dynamic";
 
-export const GET = withConfigAuth(async (session) => {
+export const GET = withAuth(async (session) => {
   const creds = await getCredentialsByOrg(session.organizationId);
   if (!creds) return Response.json({ connection: null });
   return Response.json({
@@ -32,6 +33,8 @@ export const GET = withConfigAuth(async (session) => {
       displayPhoneNumber: creds.displayPhoneNumber,
       verifiedName: creds.verifiedName,
       status: creds.status,
+      /** 082 — Convive con la app WhatsApp Business del teléfono. */
+      coexistencia: creds.coexistence,
       tokenLast4: tokenLast4(creds.token),
     },
   });

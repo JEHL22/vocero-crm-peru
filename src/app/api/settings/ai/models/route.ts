@@ -1,10 +1,11 @@
-import { apiError, parseBody, withConfigAuth } from "@/lib/api";
+import {apiError, parseBody } from "@/lib/api";
 import { listModels } from "@/lib/ai/probe";
 import {
   aiModelsSchema,
   baseUrlEfectiva,
   llaveParaProbar,
 } from "@/server/ai/settings";
+import { withConfigAuth } from "@/lib/api-config";
 
 export const dynamic = "force-dynamic";
 

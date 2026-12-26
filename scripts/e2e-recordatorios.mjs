@@ -10,6 +10,9 @@
  *  - a las 1.5 h manda el de 2 h;
  *  - una cita agendada 3 h antes no recibe el de 24 h, sí el de 2 h;
  *  - si se juntan los dos avisos, sale solo el más cercano;
+ *  - 903: Confirmar y Cancelar se atienden con reglas fijas; el botón de otro
+ *    cliente, o el de una cita que se movió, no cambia nada;
+ *  - una cita movida vuelve a recibir su aviso;
  *  - un miembro del equipo recibe 403 en la API de recordatorios.
  *
  * Uso: node --env-file=.env scripts/e2e-recordatorios.mjs
@@ -243,6 +246,107 @@ async function main() {
     JSON.stringify(bitacora.map((b) => [b.hours_before, b.status])) === '[[2,"sent"],[24,"skipped"]]',
     JSON.stringify(bitacora)
   );
+
+  console.log("\n== 903: plantilla con botones ==");
+  const conBotones = await api("/api/calendar/reminders", { method: "POST" });
+  ok("crear la plantilla con botones ⇒ 201", conBotones.res.status === 201, JSON.stringify(conBotones.json));
+  const enMeta = await (
+    await fetch(`${BASE}/api/dev/wa-mock/graph/v25.0/${WABA}/message_templates?fields=name,components&limit=100`, {
+      headers: { authorization: "Bearer tok-rec" },
+    })
+  ).json();
+  const botones = (enMeta.data ?? [])
+    .filter((t) => t.name === "recordatorio_de_cita")
+    .at(-1)
+    ?.components?.find((c) => c.type === "BUTTONS")?.buttons;
+  ok(
+    "Meta recibe Confirmar, Reprogramar y Cancelar",
+    JSON.stringify(botones?.map((b) => [b.type, b.text])) ===
+      '[["QUICK_REPLY","Confirmar"],["QUICK_REPLY","Reprogramar"],["QUICK_REPLY","Cancelar"]]',
+    JSON.stringify(botones)
+  );
+
+  console.log("\n== 903: el cliente toca un botón ==");
+  const conAviso = async (dias) => {
+    const cita = horaDeCita(dias);
+    const id = await crearCita({ ...base, scheduledAt: cita, createdAt: new Date(cita.getTime() - 72 * HORA) });
+    await barrer(new Date(cita.getTime() - 23 * HORA));
+    return { id, cita, wamid: await wamidDelAviso(id) };
+  };
+  const wamidDelAviso = async (id) =>
+    (
+      await sql`select m.wa_message_id as w from booking_reminder r join message m on m.id = r.message_id
+        where r.booking_id = ${id} and r.status = 'sent' order by r.created_at desc limit 1`
+    )[0]?.w;
+  const tocar = (from, texto, wamid) =>
+    api("/api/dev/wa-mock/inbound", {
+      method: "POST",
+      body: JSON.stringify({
+        phoneNumberId: PN, from, name: NOMBRE, type: "button",
+        button: { text: texto, payload: texto }, replyTo: wamid,
+      }),
+    });
+  const citaDe = async (id) => (await sql`select status from booking where id = ${id}`)[0]?.status;
+  const respuestaDe = async (id) =>
+    (await sql`select response from booking_reminder where booking_id = ${id} and status = 'sent' order by created_at desc limit 1`)[0]?.response;
+  const textos = async () => {
+    const { json } = await api("/api/dev/wa-mock/outbox");
+    return (json?.outbox ?? []).filter((m) => m.type === "text").map((m) => m.body?.text?.body ?? "");
+  };
+  const espera = async (cond) => {
+    for (const fin = Date.now() + 15_000; Date.now() < fin; ) {
+      if (await cond()) return true;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    return false;
+  };
+  const cuantos = async (re) => (await textos()).filter((t) => re.test(t)).length;
+
+  const c4 = await conAviso(3);
+  const graciasAntes = await cuantos(/queda confirmada/);
+  await tocar(FROM, "Confirmar", c4.wamid);
+  ok("Confirmar queda anotado en el aviso", await espera(async () => (await respuestaDe(c4.id)) === "confirmada"));
+  ok("la cita sigue agendada", (await citaDe(c4.id)) === "agendada");
+  ok("el cliente recibe UN acuse, con la hora de Lima", await espera(async () => (await cuantos(/queda confirmada.*10:00/)) === graciasAntes + 1));
+  const dia = c4.cita.toISOString().slice(0, 10);
+  const cal = await api(`/api/bookings?from=${dia}&to=${dia}`);
+  ok("el calendario dice que el cliente confirmó", cal.json?.bookings?.find((b) => b.id === c4.id)?.confirmada === true);
+
+  const c5 = await conAviso(4);
+  const OTRO = "51987650002";
+  await tocar(OTRO, "Cancelar", c5.wamid);
+  ok(
+    "el botón de OTRO cliente entra a la Bandeja…",
+    await espera(async () => (await sql`select 1 from message m join conversation c on c.id = m.conversation_id
+      join contact k on k.id = c.contact_id where k.wa_identity = ${OTRO} and m.text = 'Cancelar' and m.reply_to_wa_message_id = ${c5.wamid}`).length > 0)
+  );
+  await new Promise((r) => setTimeout(r, 1500));
+  ok("…pero no cancela la cita ajena", (await citaDe(c5.id)) === "agendada");
+
+  await tocar(FROM, "Reprogramar", c5.wamid);
+  await new Promise((r) => setTimeout(r, 1500));
+  ok("Reprogramar no cambia nada: lo ve el agente o el equipo", (await citaDe(c5.id)) === "agendada" && (await respuestaDe(c5.id)) === null);
+
+  await tocar(FROM, "Cancelar", c5.wamid);
+  ok("Cancelar libera la cita", await espera(async () => (await citaDe(c5.id)) === "cancelada"));
+  ok("y lo deja anotado", await espera(async () => (await respuestaDe(c5.id)) === "cancelada"));
+  await tocar(FROM, "Cancelar", c5.wamid);
+  ok("tocarlo otra vez solo lo explica", await espera(async () => (await cuantos(/ya estaba cancelada/)) > 0));
+
+  console.log("\n== 903: una cita que se mueve ==");
+  const c6 = await conAviso(5);
+  const nueva = horaDeCita(6);
+  const movidaEn = new Date(c6.cita.getTime() - 22 * HORA);
+  await sql`update booking set scheduled_at = ${nueva}, updated_at = ${movidaEn} where id = ${c6.id}`;
+  await tocar(FROM, "Cancelar", c6.wamid);
+  ok("el aviso viejo no cancela la hora nueva", await espera(async () => (await cuantos(/hora anterior/)) > 0));
+  ok("la cita movida sigue agendada", (await citaDe(c6.id)) === "agendada");
+  await barrer(new Date(nueva.getTime() - 23 * HORA));
+  const avisos = await sql`select scheduled_for from booking_reminder where booking_id = ${c6.id} and hours_before = 24 and status = 'sent'`;
+  ok("la fecha nueva recibe su propio recordatorio", avisos.length === 2, String(avisos.length));
+  await barrer(new Date(nueva.getTime() - 22 * HORA));
+  const avisos2 = await sql`select 1 from booking_reminder where booking_id = ${c6.id} and hours_before = 24 and status = 'sent'`;
+  ok("y tampoco se duplica", avisos2.length === 2, String(avisos2.length));
 
   const recientes = await api("/api/calendar/reminders");
   ok("Ajustes enseña los últimos avisos", (recientes.json?.recientes ?? []).length >= 3);

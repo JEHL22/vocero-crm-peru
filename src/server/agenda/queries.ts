@@ -1,4 +1,4 @@
-import { asc, desc, eq, gte, lt } from "drizzle-orm";
+import { asc, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
 import type { DateRange } from "@/lib/time/calendar";
@@ -26,6 +26,8 @@ export type BookingListItem = {
   linkPending: boolean;
   isTest: boolean;
   notes: string | null;
+  /** Fork 903 — El cliente tocó «Confirmar» en el aviso de ESTA hora. */
+  confirmada: boolean;
 };
 
 /** Tope del listado sin rango: el de siempre, que leen los guiones E2E. */
@@ -50,6 +52,7 @@ type Row = {
   booking: typeof schema.booking.$inferSelect;
   contactId: string | null;
   contactName: string | null;
+  confirmada: boolean;
 };
 
 function baseQuery() {
@@ -58,6 +61,9 @@ function baseQuery() {
       booking: schema.booking,
       contactId: schema.contact.id,
       contactName: schema.contact.name,
+      confirmada: sql<boolean>`exists (select 1 from ${schema.bookingReminder} r
+        where r.booking_id = ${schema.booking.id} and r.response = 'confirmada'
+          and r.scheduled_for = ${schema.booking.scheduledAt})`,
     })
     .from(schema.booking)
     .leftJoin(schema.contact, eq(schema.booking.contactId, schema.contact.id));
@@ -138,5 +144,6 @@ function toListItem(r: Row, timezone: string): BookingListItem {
     linkPending: r.booking.linkPending,
     isTest: r.booking.isTest,
     notes: r.booking.notes,
+    confirmada: r.confirmada,
   };
 }

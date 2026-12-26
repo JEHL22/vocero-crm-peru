@@ -51,7 +51,7 @@ export const reminderSettings = pgTable(
 
 /**
  * Fork 900 — Bitácora e idempotencia de los recordatorios: uno por (cita,
- * horas antes). La UNIQUE es la garantía: la fila se RESERVA antes de llamar a
+ * horas antes, hora de la cita). La UNIQUE es la garantía: la fila se RESERVA antes de llamar a
  * Meta, así que dos barridos cruzados o un reinicio a mitad nunca mandan el
  * mismo aviso dos veces. Si el proceso muere entre reservar y enviar, el aviso
  * se pierde (queda `pending`): preferible a duplicarlo.
@@ -67,6 +67,11 @@ export const bookingReminder = pgTable(
       .notNull()
       .references(() => booking.id, { onDelete: "cascade" }),
     hoursBefore: integer("hours_before").notNull(),
+    /**
+     * 903 — La hora que tenía la cita cuando salió el aviso. En la clave única:
+     * si la cita se mueve, la fecha nueva recibe su propio recordatorio.
+     */
+    scheduledFor: timestamp("scheduled_for").notNull(),
     status: text("status", {
       enum: ["pending", "sent", "failed", "skipped"],
     }).notNull(),
@@ -75,11 +80,19 @@ export const bookingReminder = pgTable(
     }),
     /** Por qué falló o se saltó, en palabras para el dueño. */
     detail: text("detail"),
+    /** 903 — Lo que el cliente contestó con el botón; null si no lo tocó. */
+    response: text("response", { enum: ["confirmada", "cancelada"] }),
+    respondedAt: timestamp("responded_at"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
   (t) => [
-    uniqueIndex("booking_reminder_booking_hours_uq").on(t.bookingId, t.hoursBefore),
+    uniqueIndex("booking_reminder_booking_hours_when_uq").on(
+      t.bookingId,
+      t.hoursBefore,
+      t.scheduledFor
+    ),
+    index("booking_reminder_message_idx").on(t.messageId),
     index("booking_reminder_org_created_idx").on(t.organizationId, t.createdAt),
   ]
 );

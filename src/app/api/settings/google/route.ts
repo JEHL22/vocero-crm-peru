@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { apiError, parseBody, withConfigAuth } from "@/lib/api";
+import { apiError, parseBody, withAuth } from "@/lib/api";
 import { agendaDisabledResponse, agendaEnabled } from "@/server/agenda/flag";
 import { googleConnector } from "@/server/agenda/connectors/google";
 import {
@@ -8,12 +8,13 @@ import {
   saveGoogleCredentials,
   secretLast4,
 } from "@/server/agenda/connectors/google-credentials";
+import { withConfigAuth } from "@/lib/api-config";
 
 export const dynamic = "force-dynamic";
 
 /** 015 — Conexión de Google Calendar. Los secretos entran y no vuelven a salir. */
 
-export const GET = withConfigAuth(async (session) => {
+export const GET = withAuth(async (session) => {
   if (!agendaEnabled()) return agendaDisabledResponse();
   const creds = await getGoogleCredentials(session.organizationId);
   if (!creds) return Response.json({ connection: null });

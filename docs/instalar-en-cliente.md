@@ -3,7 +3,7 @@
 Procedimiento para dejar el CRM funcionando para un negocio real: del servidor
 vacío al agente contestando por WhatsApp. Una instalación = un negocio.
 
-Vale para la versión **2.7 del fork** (rama `peru/v2`). El calendario completo
+Vale para la versión **2.18 del fork** (rama `peru/v2.18`). El calendario completo
 con el cliente (qué pedirle, en qué orden, cuándo cobra) está en
 [`plan-de-implementacion.md`](plan-de-implementacion.md); lo que el producto no
 hace, en [`limites.md`](limites.md).
@@ -108,7 +108,7 @@ Copia esa línea en GitHub: **repo → Settings → Deploy keys → Add deploy k
 
 ```bash
 GIT_SSH_COMMAND='ssh -i ~/.ssh/vocero_deploy' \
-  git clone -b peru/v2 git@github.com:JEHL22/vocero-crm-peru.git vocero
+  git clone -b peru/v2.18 git@github.com:JEHL22/vocero-crm-peru.git vocero
 cd vocero
 git config core.sshCommand 'ssh -i ~/.ssh/vocero_deploy'   # para futuros git pull
 ```
@@ -160,7 +160,7 @@ las tablas de la base se crean al arrancar.
 
 ```bash
 curl -s https://crm.consultorio-lima.pe/api/health
-# {"ok":true,"version":"2.7.0","features":{"agenda":true,...}}
+# {"ok":true,"version":"2.18.0","features":{"agenda":true,...}}
 
 docker compose ps        # app, nea, postgres, backup y caddy: todos «running»
 ```

@@ -9,6 +9,7 @@ export async function register(): Promise<void> {
       checkMediaDir,
       cleanupOrphanRuns,
       encryptLegacySecrets,
+      resumeAutomatizaciones,
       resumeDispatch,
       resumeWebhooks,
       startReminders,
@@ -18,6 +19,7 @@ export async function register(): Promise<void> {
     await encryptLegacySecrets();
     resumeDispatch();
     resumeWebhooks();
+    resumeAutomatizaciones();
     // Fork 900 — recordatorios de cita.
     startReminders();
   }

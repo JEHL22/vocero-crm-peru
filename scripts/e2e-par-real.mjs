@@ -29,6 +29,10 @@
  * Sale con código 1 si algún check falla.
  */
 import { createHmac } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+const VERSION = JSON.parse(readFileSync("package.json", "utf8")).version;
+const NEA = /NEA_VERSION:-([\d.]+)/.exec(readFileSync("docker-compose.yml", "utf8"))[1];
 
 const BASE = "http://localhost:3270";
 const MOCK = "http://localhost:3260";
@@ -59,7 +63,7 @@ const conv = async () => ((await api("/api/conversations")).json?.conversations 
 
 console.log("== Arranque ==");
 const h = await (await fetch(`${BASE}/api/health`)).json();
-ok("el CRM de producción responde y es la 2.7.0", h.ok && h.version === "2.7.0", JSON.stringify(h));
+ok(`el CRM de producción responde y es la ${VERSION}`, h.ok && h.version === VERSION, JSON.stringify(h));
 ok("los simuladores NO existen en producción (404)", (await fetch(`${BASE}/api/dev/wa-mock/outbox`)).status === 404);
 
 console.log("== Dueño, IA, WhatsApp y agente ==");
@@ -73,8 +77,8 @@ const wa = await api("/api/settings/whatsapp", { method: "PUT", body: JSON.strin
 ok("conexión de WhatsApp guardada (Meta simulado)", wa.res.ok, JSON.stringify(wa.json).slice(0, 300));
 await api("/api/agent/profile", { method: "PUT", body: JSON.stringify({ name: "Sofi", instructions: "Centro de fisioterapia en Lima. Evaluación inicial S/ 60." }) });
 await api("/api/kb", { method: "POST", body: JSON.stringify({ kind: "qa", question: "¿Cuánto cuesta la evaluación?", answer: "S/ 60, dura 45 minutos." }) });
-const brain = await hasta(async () => { const b = (await api("/api/agent/brain-status")).json; return b && JSON.stringify(b).includes("2.0.2") ? b : null; }, 30000);
-ok("«Quién responde»: Nea 2.0.2 conectado y sano", Boolean(brain), JSON.stringify((await api("/api/agent/brain-status")).json).slice(0, 300));
+const brain = await hasta(async () => { const b = (await api("/api/agent/brain-status")).json; return b && JSON.stringify(b).includes(NEA) ? b : null; }, 30000);
+ok(`«Quién responde»: Nea ${NEA} conectado y sano`, Boolean(brain), JSON.stringify((await api("/api/agent/brain-status")).json).slice(0, 300));
 
 console.log("== Camino infeliz: la firma del webhook ==");
 ok("webhook SIN firma → 401", (await webhook("hola", "wamid.smoke.sinfirma", "sin")).status === 401);

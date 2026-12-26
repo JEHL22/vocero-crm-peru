@@ -1,8 +1,11 @@
 import { z } from "zod";
-import { apiError, parseBody, withConfigAuth } from "@/lib/api";
+import { apiError, parseBody } from "@/lib/api";
+import { withConfigAuth } from "@/lib/api-config";
 import { agendaDisabledResponse, agendaEnabled } from "@/server/agenda/flag";
 import { REMINDER_OFFSETS } from "@/server/recordatorios/reglas";
+import { TemplateError, templateErrorStatus } from "@/server/whatsapp/templates";
 import {
+  crearPlantillaDeRecordatorio,
   getReminderSettings,
   plantillasElegibles,
   recordatoriosRecientes,
@@ -33,6 +36,20 @@ export const GET = withConfigAuth(async (session) => {
       scheduledAt: r.scheduledAt.toISOString(),
     })),
   });
+});
+
+/** 903 — Crea en Meta la plantilla con botones. Queda «en revisión». */
+export const POST = withConfigAuth(async (session) => {
+  if (!agendaEnabled()) return agendaDisabledResponse();
+  try {
+    const t = await crearPlantillaDeRecordatorio(session.organizationId);
+    return Response.json({ template: { id: t.id, name: t.name, status: t.status } }, { status: 201 });
+  } catch (err) {
+    if (err instanceof TemplateError) {
+      return apiError(templateErrorStatus(err), err.code, err.message);
+    }
+    throw err;
+  }
 });
 
 const putSchema = z.object({

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { apiError, parseBody, withConfigAuth } from "@/lib/api";
+import { apiError, parseBody, withAuth } from "@/lib/api";
 import { agendaDisabledResponse, agendaEnabled } from "@/server/agenda/flag";
 import { zoomConnector } from "@/server/agenda/connectors/zoom";
 import {
@@ -8,6 +8,7 @@ import {
   saveZoomCredentials,
   secretLast4,
 } from "@/server/agenda/connectors/zoom-credentials";
+import { withConfigAuth } from "@/lib/api-config";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
  * el navegador solo van sus últimos 4 y el estado.
  */
 
-export const GET = withConfigAuth(async (session) => {
+export const GET = withAuth(async (session) => {
   if (!agendaEnabled()) return agendaDisabledResponse();
   const creds = await getZoomCredentials(session.organizationId);
   if (!creds) return Response.json({ connection: null });

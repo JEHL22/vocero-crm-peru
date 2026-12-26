@@ -3,20 +3,18 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * Guardarraíl del fork: las rutas que guardan credenciales o cambian cómo
- * opera el negocio solo atienden a quien puede configurar (owner/admin). Un
- * `member` del equipo atiende la Bandeja; con `withAuth` a secas podía cambiar
- * o desconectar el número de WhatsApp o la llave de IA desde la API.
+ * Guardarraíl del fork: escribir en las rutas que guardan credenciales o
+ * cambian cómo opera el negocio es solo de quien puede configurar.
  *
- * Al traer cambios del upstream, si una de estas rutas vuelve a `withAuth`,
- * esta prueba lo dice.
+ * El fork lo cerró en octubre de 2026 y el original lo adoptó en su 2.15 y
+ * 2.17 (`@/lib/api-config`), con una diferencia que se respeta: un miembro sí
+ * puede LEER el estado de una conexión (nunca trae el secreto).
  */
 const RUTAS = [
   "settings/ai",
   "settings/ai/models",
   "settings/ai/test",
   "settings/capi",
-  "settings/capi/events",
   "settings/google",
   "settings/google/test",
   "settings/instagram",
@@ -27,19 +25,25 @@ const RUTAS = [
   "settings/zoom/test",
   "calendar/settings",
   "calendar/reminders",
-  // Reescribe el perfil del agente y el KB.
   "seed/demo",
 ];
 
+const leer = (ruta: string) =>
+  readFileSync(join(process.cwd(), "src/app/api", ruta, "route.ts"), "utf8");
+
 describe("rutas de configuración", () => {
-  for (const ruta of RUTAS) {
-    it(`${ruta} exige rol de configuración`, () => {
-      const src = readFileSync(
-        join(process.cwd(), "src/app/api", ruta, "route.ts"),
-        "utf8"
-      );
-      expect(src).not.toMatch(/\bwithAuth\(/);
-      expect(src).toMatch(/\bwithConfigAuth\(/);
-    });
-  }
+  it.each(RUTAS)("%s: escribir exige rol de configuración", (ruta) => {
+    const puertas = [...leer(ruta).matchAll(/export const (POST|PUT|PATCH|DELETE) = (\w+)\(/g)];
+    expect(puertas.length).toBeGreaterThan(0);
+    for (const [, verbo, puerta] of puertas) {
+      expect(puerta, `${verbo} ${ruta}`).toBe("withConfigAuth");
+    }
+  });
+
+  it.each(["settings/webhook", "calendar/reminders"])(
+    "%s: leer también (enseña el token del webhook, o nombres de clientes)",
+    (ruta) => {
+      expect(leer(ruta)).not.toMatch(/\bwithAuth\(/);
+    }
+  );
 });

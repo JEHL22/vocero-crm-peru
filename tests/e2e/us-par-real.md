@@ -18,11 +18,11 @@ la API real de Meta ni gastar créditos de IA.
 
 | Paso | Resultado esperado |
 |---|---|
-| `/api/health` del CRM en Docker | `ok`, versión 2.7.0 |
+| `/api/health` del CRM en Docker | `ok`, la versión de `package.json` |
 | `/api/dev/*` en producción | 404 |
 | La dueña se registra | El perfil del agente nace con el tono de Perú |
 | Guardar la conexión de WhatsApp | 200 contra el Meta simulado |
-| «Quién responde» | Nea 2.0.2 conectado y sano |
+| «Quién responde» | Nea 2.1.0 conectado y sano |
 | Webhook sin firma, y con firma falsa | 401, y no se crea ninguna conversación |
 | Webhook firmado con el agente apagado | La conversación aparece en la Bandeja y nadie contesta |
 | Encender el agente y otro webhook firmado | Nea contesta por el CRM, marcado como IA, y sale hacia Meta |

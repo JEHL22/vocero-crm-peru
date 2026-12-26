@@ -1,6 +1,6 @@
 # Límites del producto: qué hace y qué no
 
-Versión 2.7 del fork (rama `peru/v2`), revisado el 13 de noviembre de 2026.
+Versión 2.18 del fork (rama `peru/v2.18`), revisado el 25 de diciembre de 2026.
 Sirve para no prometer en la venta algo que el sistema no hace.
 
 Cada punto dice de dónde sale: **probado** (pasó en las pruebas de punta a
@@ -20,7 +20,8 @@ en modo prueba, antes de encender.
 | Si el proveedor de IA se cae, el agente no manda nada roto: pasa la conversación a una persona | Probado (tardó 10 segundos) |
 | Bandeja: responder a mano, enviar y recibir adjuntos | Probado (guion principal, 280 de 280) |
 | Agenda: horarios libres, reservar y reprogramar sin dobles reservas | Probado por la API del agente. Falta una conversación de agendar con un modelo real |
-| Recordatorios de cita 24 h y 2 h antes, sin duplicar | Probado (30 de 30) |
+| Recordatorios de cita 24 h y 2 h antes, sin duplicar; si la cita se mueve, avisa de la fecha nueva | Probado (46 de 46) |
+| Botones Confirmar, Reprogramar y Cancelar en el recordatorio; el calendario muestra quién confirmó | Probado con el simulador. Falta un WhatsApp real |
 | Pasa la conversación a una persona cuando el cliente lo pide, y la IA se calla ahí | Probado |
 | Laboratorio: clientes simulados le escriben al agente antes de encenderlo, sin tocar WhatsApp | Probado contra Nea de verdad |
 | Equipo con cuentas propias; solo el dueño cambia la configuración | Probado |
@@ -60,8 +61,7 @@ en modo prueba, antes de encender.
 |---|---|
 | **Una sola agenda por negocio.** No maneja varios profesionales, consultorios o salas en paralelo | En el código hay una regla que impide dos citas activas a la misma hora. Un centro con tres dentistas atendiendo a la vez **no cabe** tal como está |
 | No lee Google Calendar ni otro calendario para saber si hay un hueco ocupado | Los compromisos de fuera se bloquean a mano en el CRM |
-| El agente no cancela citas: pasa el caso a una persona | Decisión del diseño; reprogramar sí puede |
-| El recordatorio no tiene botones Confirmar / Cancelar | El cliente contesta con texto y lo lee el agente o una persona |
+| El agente no cancela citas conversando: pasa el caso a una persona | Decisión del diseño. Reprogramar sí puede, y el botón Cancelar del recordatorio sí cancela |
 | Todas las citas duran lo mismo | La duración se define una vez en Ajustes → Agenda |
 
 ### WhatsApp
@@ -93,7 +93,7 @@ en modo prueba, antes de encender.
 | Límite | Detalle |
 |---|---|
 | No hay «olvidé mi contraseña» ni pantalla para cambiarla | Se cambia desde el servidor; ver la guía de instalación |
-| Dos roles: dueño y miembro del equipo | No hay permisos finos (por ejemplo, alguien que solo vea Resultados) |
+| Tres roles: dueño, administrador y miembro del equipo | No hay permisos finos (por ejemplo, alguien que solo vea Resultados) |
 | No hay verificación en dos pasos | — |
 | Los respaldos quedan en el mismo servidor | Hay que copiarlos fuera cada semana |
 | No tiene páginas de privacidad, términos ni eliminación de datos | Meta las pide para publicar una app propia |

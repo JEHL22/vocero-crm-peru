@@ -25,6 +25,14 @@ con `WA_MOCK_ENABLED=true` y `AGENDA=on`. El barrido se dispara con
 7. Un `member` del equipo recibe 403 en `/api/calendar/reminders` y al intentar
    desconectar WhatsApp; la Bandeja le sigue abierta.
 
+8. (903) «Crear plantilla con botones» manda a Meta Confirmar, Reprogramar y
+   Cancelar.
+9. (903) Confirmar deja la cita agendada, la marca en el calendario y manda UN
+   acuse. Cancelar la libera. Reprogramar no cambia nada.
+10. (903) El botón tocado desde OTRO número no cancela la cita ajena; el de una
+    cita que se movió tampoco cancela la hora nueva.
+11. (903) Una cita que se mueve recibe el aviso de su fecha nueva, sin duplicar.
+
 ## Camino infeliz
 
 - Cliente sin conversación de WhatsApp ⇒ `skipped` con el motivo, sin enviar.

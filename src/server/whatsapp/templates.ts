@@ -76,6 +76,8 @@ export async function createTemplate(
     body: string;
     /** Un ejemplo por variable, en orden; es lo que ve quien revisa en Meta. */
     examples?: string[];
+    /** Fork 903: botones de respuesta rápida, en orden (sin variables). */
+    quickReplies?: string[];
   }
 ): Promise<TemplateRow> {
   const variableError = validateBodyVariables(input.body);
@@ -124,6 +126,14 @@ export async function createTemplate(
                 ? { example: { body_text: [examples] } }
                 : {}),
             },
+            ...(input.quickReplies?.length
+              ? [
+                  {
+                    type: "BUTTONS",
+                    buttons: input.quickReplies.map((text) => ({ type: "QUICK_REPLY", text })),
+                  },
+                ]
+              : []),
           ],
         },
       }

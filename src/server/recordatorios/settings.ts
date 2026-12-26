@@ -3,7 +3,13 @@ import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
 import { scoped } from "@/lib/db/tenant";
 import { countVariables } from "@/lib/templates";
-import { normalizarOffsets, type ReminderOffset } from "@/server/recordatorios/reglas";
+import {
+  BOTONES_DEL_RECORDATORIO,
+  normalizarOffsets,
+  type ReminderOffset,
+} from "@/server/recordatorios/reglas";
+import { createTemplate } from "@/server/whatsapp/templates";
+import { REGION_TEMPLATE_LANGUAGE } from "@/lib/region";
 
 /**
  * Fork 900 — Lo que el dueño elige en Ajustes → Agenda → Recordatorios.
@@ -117,6 +123,22 @@ export async function plantillasElegibles(organizationId: string) {
   return rows.map((r) => ({ ...r, variables: countVariables(r.body) }));
 }
 
+/**
+ * Fork 903 — Manda a aprobación de Meta la plantilla lista para usar, con sus
+ * tres botones: escribirla a mano en el Administrador de WhatsApp es donde más
+ * se equivoca quien instala.
+ */
+export async function crearPlantillaDeRecordatorio(organizationId: string) {
+  return createTemplate(organizationId, {
+    name: "recordatorio_de_cita",
+    language: REGION_TEMPLATE_LANGUAGE,
+    category: "UTILITY",
+    body: "Hola {{1}}, le recordamos su cita {{2}} en {{3}}. ¿Podrá asistir?",
+    examples: ["Ana", "mañana martes, 14 de octubre a las 10:00", "Fisioterapia Equilibrio"],
+    quickReplies: [...BOTONES_DEL_RECORDATORIO],
+  });
+}
+
 /** Los últimos avisos, para que el dueño vea que funcionan (o por qué no). */
 export async function recordatoriosRecientes(organizationId: string, limit = 10) {
   return getDb()
@@ -125,8 +147,9 @@ export async function recordatoriosRecientes(organizationId: string, limit = 10)
       hoursBefore: schema.bookingReminder.hoursBefore,
       status: schema.bookingReminder.status,
       detail: schema.bookingReminder.detail,
+      response: schema.bookingReminder.response,
       createdAt: schema.bookingReminder.createdAt,
-      scheduledAt: schema.booking.scheduledAt,
+      scheduledAt: schema.bookingReminder.scheduledFor,
       contactName: schema.contact.name,
     })
     .from(schema.bookingReminder)

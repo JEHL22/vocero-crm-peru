@@ -1,7 +1,7 @@
 # Vocero CRM — guía original
 
 > **Esta es la guía del proyecto original (Vocero CRM, de Kevin Belier), conservada
-> tal cual como referencia** (versión 2.7.0). El README de este fork es
+> tal cual como referencia** (versión 2.18.0). El README de este fork es
 > [`README.md`](README.md). Ojo con dos cosas al seguirla:
 >
 > - Donde dice `ghcr.io/kevinrivm/vocero-crm:<versión>` se instala **la versión de
@@ -14,6 +14,12 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **El CRM de WhatsApp open source para tu agente de IA, con un Laboratorio que lo pone a prueba.**
+
+> 🤖 **¿Eres un asistente de IA instalando Vocero?** Sigue
+> [INSTALL-IA.md](INSTALL-IA.md): Ruta A (Coolify, la recomendada), Ruta B
+> (docker compose) o, además, la **Ruta C** para el conector de Hostinger sin
+> terminal: un solo archivo, `deploy/hostinger/docker-compose.yml`, y solo la
+> variable `DOMAIN`.
 
 Vocero es un CRM self-hosted y gratuito para negocios que venden por WhatsApp:
 bandeja en tiempo real, pipeline de ventas, el perfil y el conocimiento de tu
@@ -220,6 +226,16 @@ su versión y su modo. Sin agente, te dice que Vocero funciona como bandeja
 manual (es un aviso, no un error). Con el agente conectado y el interruptor
 apagado, te avisa que nadie está contestando.
 
+### ⏰ Seguimientos automáticos (opcional, apagado por defecto)
+
+Enciéndelo con `AUTOMATIZACIONES=on` y la IA retoma sola las conversaciones que
+se enfriaron cuando vale la pena: el cliente dijo «te pago el viernes», y el
+viernes le escribe. Tú escribes en tus palabras cuándo sí y cuándo no, en Agente
+→ Automatizaciones, y con **Vista previa** ves qué habría hecho con tus
+conversaciones recientes antes de encenderla. Nunca le escribe a quien pidió que
+no, ni a un lead cerrado, ni fuera de tu horario, y se cancela sola si el cliente
+contesta antes. Guía: [`docs/automatizaciones.md`](docs/automatizaciones.md).
+
 ### 📅 Agenda con huecos reales (opcional, apagada por defecto)
 
 Enciéndela con `AGENDA=on` y el CRM sabe cuándo estás libre: defines tu horario
@@ -320,7 +336,7 @@ Meta y tu proveedor LLM opcional.
 ## Instalación (~15 minutos)
 
 Cada versión se publica como imagen de Docker:
-`ghcr.io/kevinrivm/vocero-crm:<versión>` (p. ej. `2.7.0`). Instalar desde
+`ghcr.io/kevinrivm/vocero-crm:<versión>` (p. ej. `2.18.0`). Instalar desde
 la imagen es el camino recomendado: tu servidor la descarga en vez de
 construirla. Construir desde el código sigue funcionando, y es lo que
 necesitas en un VPS ARM o si tu fork cambia el código.
@@ -372,7 +388,7 @@ código si no la encuentra ni en el registro ni en tu máquina. Así que:
   `--build` Compose puede correr la oficial en vez de tus cambios.
 
 Caddy emite el certificado HTTPS solo. Verifica con
-`https://crm.tudominio.com/api/health` → `{"ok":true,"version":"2.7.0",…}`.
+`https://crm.tudominio.com/api/health` → `{"ok":true,"version":"2.18.0",…}`.
 
 ### Otras plataformas: Render, Fly y Railway
 
@@ -381,7 +397,7 @@ imagen publicada, montan `/data` y vigilan `/api/health`; cada uno declara lo
 que su plataforma le deja declarar y documenta, en comentarios, lo que queda a
 mano. La imagen va fijada a la versión (una prueba lo exige). Verifica igual
 que arriba: `curl -s https://<tu-url>/api/health` →
-`{"ok":true,"version":"2.7.0",…,"mediaWritable":true}`.
+`{"ok":true,"version":"2.18.0",…,"mediaWritable":true}`.
 
 **Render** — [`render.yaml`](render.yaml) es un Blueprint completo: servicio
 web desde la imagen, base Postgres gestionada, disco de 1 GB en `/data`,
@@ -414,7 +430,7 @@ el dominio y las variables se crean con la CLI, con los comandos exactos
 escritos en el propio archivo (`railway add --database postgres`,
 `railway volume add --mount-path /data`, `railway domain --port 3000`,
 `railway variable set …`, `railway up`). Para la imagen publicada sin build:
-`railway add --image ghcr.io/kevinrivm/vocero-crm:2.7.0`, y entonces el
+`railway add --image ghcr.io/kevinrivm/vocero-crm:2.18.0`, y entonces el
 healthcheck se fija en el panel. Railway declaró obsoleto este formato a
 favor de su Infrastructure as Code (`.railway/railway.ts`); lo sigue leyendo
 hasta el 2026-12-01.
@@ -485,13 +501,14 @@ Embedded Signup. Hay dos formas de obtenerlo:
 
 ### Modo directo (el negocio tiene su propia app de Meta)
 
-> **Atajo: «Conectar con Meta».** Con `META_APP_ID`,
-> `META_EMBEDDED_CONFIG_ID` y `META_APP_SECRET` en la instancia, Ajustes →
-> WhatsApp muestra un botón que abre la ventana oficial de Meta (Embedded
+> **Atajo: «Conectar con Meta».** Con la app de Meta guardada en Ajustes →
+> WhatsApp (App ID, Configuration ID y clave secreta; o, de respaldo,
+> `META_APP_ID`, `META_EMBEDDED_CONFIG_ID` y `META_APP_SECRET` en la
+> instancia), Ajustes → WhatsApp muestra un botón que abre la ventana oficial de Meta (Embedded
 > Signup v4) y deja el número conectado sin pegar tokens: registra el número y
 > el webhook solo. Qué poner en el panel de Meta (dominios, configuración de
-> login): [docs/embedded-signup.md](docs/embedded-signup.md). Sin esas
-> variables, sigue el alta manual de abajo.
+> login): [docs/embedded-signup.md](docs/embedded-signup.md). Sin app de
+> Meta, sigue el alta manual de abajo.
 
 1. Crea una app en [developers.facebook.com](https://developers.facebook.com)
    con el producto WhatsApp y vincula tu número.
@@ -832,12 +849,12 @@ La versión que está corriendo se ve **abajo en la barra lateral** (`v1.1.0 ·
 ```bash
 curl -s https://crm.tudominio.com/api/health
 # {"ok":true,"version":"1.1.0","commit":"8e62d0b","commitVerified":true,
-#  "features":{"agenda":false,"channels":["whatsapp"],"atribucion":false},
+#  "features":{"agenda":false,"channels":["whatsapp"],"atribucion":false,"automatizaciones":false},
 #  "mediaWritable":true}
 ```
 
 `features` dice qué banderas de despliegue están encendidas en esta instancia
-(`AGENDA`, `CHANNELS`, `ATRIBUCION`): es la forma de confirmar que la variable
+(`AGENDA`, `CHANNELS`, `ATRIBUCION`, `AUTOMATIZACIONES`): es la forma de confirmar que la variable
 llegó al contenedor sin iniciar sesión. `mediaWritable` dice si `MEDIA_DIR`
 (el volumen `/data`) se puede escribir; con `false` el CRM sigue respondiendo
 `ok` (funciona sin adjuntos), pero el logo, el icono y los adjuntos no se van
@@ -942,3 +959,9 @@ venderlo a otros negocios, adaptarlo y entregarlo sin que truene? Únete a la
 de producción (webhook firmado, ingesta idempotente, cifrado de tokens) vienen
 de un proyecto de referencia privado en producción, portados y simplificados
 para este repo.
+
+## Idiomas de la interfaz
+
+Español y portugués de Brasil están disponibles desde la 2.15.0. El propietario
+elige el predeterminado en Ajustes → Marca; el selector del menú y del acceso
+guarda la elección en este navegador. [Configuración y extensión](docs/idiomas.md).

@@ -52,3 +52,6 @@ backups/
 # Todo lo que pongas en docs/local/ queda fuera de git: guías de trabajo,
 # apuntes de venta, datos de clientes.
 docs/local/
+
+# Archivos de clientes guardados por el CRM local
+/media/

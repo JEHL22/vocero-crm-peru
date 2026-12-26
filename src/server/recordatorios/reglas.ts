@@ -41,7 +41,8 @@ export type Decision = {
 
 export function decidirRecordatorio(input: {
   scheduledAt: Date;
-  createdAt: Date;
+  /** Desde cuándo la cita tiene ESTA hora (se creó o se movió por última vez). */
+  sabidaDesde: Date;
   offsets: readonly ReminderOffset[];
   /** Horas para las que ya hay fila en la bitácora (enviado, fallido o saltado). */
   yaRegistrados: ReadonlySet<number>;
@@ -58,7 +59,7 @@ export function decidirRecordatorio(input: {
     if (input.yaRegistrados.has(h)) continue;
     const tocaba = cita - h * HORA_MS;
     if (ahora < tocaba) continue; // todavía no es hora
-    if (input.createdAt.getTime() > tocaba) continue; // regla 1
+    if (input.sabidaDesde.getTime() > tocaba) continue; // regla 1
     vencidos.push(h);
   }
   if (vencidos.length === 0) return { enviar: null, saltar: [] };
@@ -91,4 +92,46 @@ export function variablesDelRecordatorio(input: {
   // Un contacto sin nombre guarda su número: "Hola 51987654321" se lee mal.
   const nombreUsable = nombre && !/^\+?\d[\d\s-]*$/.test(nombre) ? nombre : "cliente";
   return [nombreUsable, input.cuando, input.negocio.trim() || "nosotros"];
+}
+
+/** Fork 903 — Los botones de la plantilla que crea Ajustes → Agenda. */
+export const BOTONES_DEL_RECORDATORIO = ["Confirmar", "Reprogramar", "Cancelar"] as const;
+
+export type Boton = "confirmar" | "cancelar";
+
+/**
+ * Qué pidió con el botón. Vale también para plantillas hechas en Meta con otro
+ * rótulo («Confirmo», «Cancelar cita»). «Reprogramar» da null a propósito:
+ * elegir otra hora es una conversación, y esa la lleva el agente o el equipo.
+ */
+export function interpretarBoton(texto: string | null | undefined): Boton | null {
+  const t = (texto ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (/^(si )?confirm(ar|o)\b/.test(t)) return "confirmar";
+  if (/^cancel(ar|o)\b/.test(t)) return "cancelar";
+  return null;
+}
+
+/**
+ * Qué hacer con el botón, según cómo está HOY la cita. El mensaje se queda en
+ * el teléfono del cliente para siempre: puede tocarlo cuando la cita ya se
+ * canceló, ya pasó o se movió a otra hora. En esos casos no se cambia nada.
+ */
+export function decidirBoton(input: {
+  boton: Boton;
+  estado: "agendada" | "realizada" | "no_show" | "cancelada";
+  scheduledAt: Date;
+  /** La hora de la cita cuando salió el aviso. */
+  avisadaPara: Date;
+  now: Date;
+}): "confirmar" | "cancelar" | "ya-cancelada" | "movida" | "pasada" {
+  if (input.estado === "cancelada") return "ya-cancelada";
+  if (input.estado !== "agendada" || input.scheduledAt <= input.now) return "pasada";
+  if (input.scheduledAt.getTime() !== input.avisadaPara.getTime()) return "movida";
+  return input.boton;
 }

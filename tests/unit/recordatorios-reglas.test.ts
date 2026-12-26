@@ -15,7 +15,7 @@ describe("decidirRecordatorio", () => {
   it("antes de la hora no manda nada", () => {
     const d = decidirRecordatorio({
       scheduledAt: CITA,
-      createdAt: CREADA_HACE_DIAS,
+      sabidaDesde: CREADA_HACE_DIAS,
       offsets: [24, 2],
       yaRegistrados: NADA,
       now: h(30),
@@ -26,7 +26,7 @@ describe("decidirRecordatorio", () => {
   it("a las 24 h manda el de 24", () => {
     const d = decidirRecordatorio({
       scheduledAt: CITA,
-      createdAt: CREADA_HACE_DIAS,
+      sabidaDesde: CREADA_HACE_DIAS,
       offsets: [24, 2],
       yaRegistrados: NADA,
       now: h(23.9),
@@ -38,7 +38,7 @@ describe("decidirRecordatorio", () => {
   it("a las 2 h, con el de 24 ya enviado, manda el de 2", () => {
     const d = decidirRecordatorio({
       scheduledAt: CITA,
-      createdAt: CREADA_HACE_DIAS,
+      sabidaDesde: CREADA_HACE_DIAS,
       offsets: [24, 2],
       yaRegistrados: new Set([24]),
       now: h(1.9),
@@ -49,7 +49,7 @@ describe("decidirRecordatorio", () => {
   it("si se juntan los dos, manda solo el más cercano y salta el otro", () => {
     const d = decidirRecordatorio({
       scheduledAt: CITA,
-      createdAt: CREADA_HACE_DIAS,
+      sabidaDesde: CREADA_HACE_DIAS,
       offsets: [24, 2],
       yaRegistrados: NADA,
       now: h(1.5),
@@ -61,10 +61,10 @@ describe("decidirRecordatorio", () => {
   it("una cita reservada 3 h antes no recibe el de 24, sí el de 2", () => {
     const createdAt = h(3);
     expect(
-      decidirRecordatorio({ scheduledAt: CITA, createdAt, offsets: [24, 2], yaRegistrados: NADA, now: h(2.5) })
+      decidirRecordatorio({ scheduledAt: CITA, sabidaDesde: createdAt, offsets: [24, 2], yaRegistrados: NADA, now: h(2.5) })
         .enviar
     ).toBeNull();
-    const d = decidirRecordatorio({ scheduledAt: CITA, createdAt, offsets: [24, 2], yaRegistrados: NADA, now: h(1.9) });
+    const d = decidirRecordatorio({ scheduledAt: CITA, sabidaDesde: createdAt, offsets: [24, 2], yaRegistrados: NADA, now: h(1.9) });
     expect(d.enviar).toBe(2);
     expect(d.saltar).toEqual([]);
   });
@@ -72,7 +72,7 @@ describe("decidirRecordatorio", () => {
   it("a menos de 30 minutos de la cita ya no manda nada", () => {
     const d = decidirRecordatorio({
       scheduledAt: CITA,
-      createdAt: CREADA_HACE_DIAS,
+      sabidaDesde: CREADA_HACE_DIAS,
       offsets: [24, 2],
       yaRegistrados: NADA,
       now: h(0.4),
@@ -83,7 +83,7 @@ describe("decidirRecordatorio", () => {
   it("lo ya registrado no se repite", () => {
     const d = decidirRecordatorio({
       scheduledAt: CITA,
-      createdAt: CREADA_HACE_DIAS,
+      sabidaDesde: CREADA_HACE_DIAS,
       offsets: [24],
       yaRegistrados: new Set([24]),
       now: h(10),
